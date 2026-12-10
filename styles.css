@@ -1,0 +1,590 @@
+/* Wireframe style: thin outlines, one typeface, greyscale apart from the layer colours.
+   Change the look here. */
+:root {
+  --ink: #222222;        /* outlines and text */
+  --muted: #777777;      /* labels and tags */
+  --guide: #595959;      /* sentences in which the tool tells the user how to use it; 7:1 on white */
+  --paper: #ffffff;      /* every fill */
+  --wash: #eeeeee;       /* hover and notice background */
+  --band: #bbbbbb;       /* the lines between the bands of a view */
+  --halo: #dddddd;       /* behind the card a new observation was asked from */
+  /* The layers of depth of an observation, in the order of LAYERS in js/config.js: one colour in three
+     strengths, palest at the surface. Dark text has to stay readable on all three. */
+  --layer-1: #e9f1fb;   /* Day to day */
+  --layer-2: #bcd5f2;   /* Rules and routines */
+  --layer-3: #8ab4e8;   /* Beliefs and the bigger picture */
+  --line: 1.2;           /* outline width on the board, in board units */
+  --line-heavy: 3;       /* outline width of the selected item or connection */
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --border: 1px solid var(--ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  font: 13px/1.55 var(--font);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 0;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+button:hover { background: var(--wash); }
+button[aria-expanded="true"], button[aria-expanded="true"]:hover,
+button[aria-pressed="true"], button[aria-pressed="true"]:hover { background: var(--ink); color: var(--paper); }
+button:disabled { color: #aaaaaa; border-color: #aaaaaa; background: var(--paper); cursor: default; }
+
+textarea, input[type="text"], select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border);
+  border-radius: 0;
+  padding: 10px 12px;
+}
+textarea { resize: vertical; }
+
+/* Toolbar */
+#toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 16px 24px;
+  border-bottom: var(--border);
+}
+#toolbar .title { font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+#toolbar .group { display: flex; gap: 10px; }
+#toolbar .right { margin-left: auto; }
+/* The menu under Save: the same look as the menu of analyses. */
+#save-wrap { position: relative; display: flex; }
+#save-menu { position: absolute; left: 0; top: 100%; z-index: 26; display: flex; flex-direction: column; width: 300px; margin-top: 6px; border: var(--border); background: var(--paper); }
+#save-menu[hidden] { display: none; }
+#save-menu button { display: block; text-align: left; border: 0; border-bottom: 1px solid #dddddd; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+#save-menu button:last-child { border-bottom: 0; }
+#save-menu button strong { display: block; font-size: 13px; }
+#save-menu button span { color: var(--guide); }
+#save-file[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+
+#notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: var(--border);
+  background: var(--wash);
+}
+#notice-text { flex: 1; }
+
+/* The aim: the heading of the page. The largest text in the tool, on white, with a heavy rule under it
+   that the board hangs from. The heavy line is the aim's mark, here and around its text box in the panel. */
+#aim-title {
+  flex: none;
+  display: block;
+  width: 100%;
+  padding: 14px 24px 16px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+  background: var(--paper);
+}
+#aim-title:hover { background: var(--paper); }
+#aim-title:hover #aim-text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+#aim-label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+#aim-text { display: block; max-width: 900px; font-size: 18px; font-weight: 500; line-height: 1.35; }
+
+/* Board */
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#board-hint {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  margin: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Panels */
+.panel {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: 320px;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  background: var(--paper);
+  border: var(--border);
+}
+.panel.left { left: 24px; border-top: 0; }     /* hangs from the toolbar, under the Instructions button */
+.panel.right { right: 24px; border-top: 0; z-index: 8; }     /* hangs from the toolbar, under the Instructions button, over the side panel */
+.panel .body { padding: 20px 22px 24px; }
+#instructions-list { margin: 0; padding-left: 18px; }
+#instructions-list li { margin-bottom: 16px; padding-left: 4px; }
+#instructions-tips { margin: 22px 0 0; padding: 20px 0 0 18px; border-top: var(--border); color: var(--muted); }
+#instructions-tips li { margin-bottom: 10px; padding-left: 4px; }
+/* Who to write to about the tool, at the foot of the Instructions. */
+#instructions-contact { margin: 22px 0 0; padding-top: 20px; border-top: var(--border); }
+#instructions-contact a, #beta-notice-contact a { color: inherit; white-space: nowrap; }
+
+/* Editors */
+.editor { position: absolute; z-index: 5; background: var(--paper); }
+.editor.form { width: 300px; padding: 24px; border: var(--border); }
+.editor.form .field { display: block; margin-bottom: 22px; }
+.editor.form .field > span,
+.editor.form legend {
+  display: block;
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.editor.form fieldset { margin: 0 0 22px; padding: 0; border: 0; }
+.editor.form .choice { display: block; padding: 4px 0; cursor: pointer; }
+
+/* The large factor editor */
+.editor.form.factor {
+  width: min(1080px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 36px 52px 30px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.75);   /* fades the board behind it */
+}
+.editor.factor .columns { display: grid; grid-template-columns: 1fr 1.05fr; gap: 64px; }
+.editor.factor .block { margin-bottom: 32px; }
+.editor.factor h3 { margin: 0 0 16px; font-size: 15px; font-weight: bold; }
+.editor.factor .type .swatch { width: 18px; height: 18px; border: var(--border); }
+.editor.factor .type:hover { background: var(--wash); }
+.editor.factor .types { display: grid; gap: 8px; }
+.editor.factor .type { display: grid; grid-template-columns: 18px 112px 1fr; gap: 16px; align-items: center; padding: 11px 16px; text-align: left; }
+.editor.factor .type span { font-size: 12px; color: var(--muted); }
+.editor.factor .selected, .editor.factor .selected:hover { background: var(--ink); color: var(--paper); }
+.editor.factor .selected span { color: #dddddd; }
+.editor.factor .types + input { margin-top: 10px; }
+@media (max-width: 860px) {
+  .editor.factor .columns { grid-template-columns: 1fr; gap: 0; }
+}
+.editor.inline textarea { resize: none; overflow: hidden; line-height: 1.45; font-style: italic; border: 1px dashed var(--ink); }
+/* The aim editor: helping questions first; then, after some space, the main question. Questions are plain
+   text and only the places to write are boxes. The aim's box is the one heavy thing: larger text, thicker line. */
+.editor.aim .block { margin-bottom: 22px; }
+.editor.aim h3 { margin: 0 0 8px; font-size: 14px; font-weight: normal; }
+/* The helping questions are for the broker's own thinking: their boxes have a dashed line, like a note on
+   the board. The aim's box is solid and heavy. A short text above the numbered questions says which is which. */
+/* Guidance from the tool is set apart from questions and from what the user wrote: a size smaller and in
+   dark grey. Not capitals (those are labels) and not italics (those are the user's own notes). */
+.editor.aim .aim-intro { margin: 0 0 26px; font-size: 12px; line-height: 1.5; color: var(--guide); }
+.editor.aim .aim-help textarea { border-style: dashed; }
+.editor.aim .aim-main { margin-top: 40px; }
+.editor.aim .aim-main h3 { font-weight: bold; }
+.editor.aim .aim-main textarea { font-size: 17px; border-width: 2px; padding: 14px 16px; }
+
+/* The observation editor: a panel on the right edge of the board. The board stays in view and can be
+   moved around while writing. */
+.editor.form.factor.side {
+  top: 0; right: 0; bottom: 0; left: auto;
+  width: min(400px, 100%);
+  max-height: none;
+  display: flex; flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 0; border-left: var(--border);
+  box-shadow: none;
+}
+.editor.side .side-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 14px 24px; border-bottom: var(--border); }
+.editor.side .side-head h2 { margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+.editor.side .side-head h2 { flex: 1; }
+.editor.side .side-head button { border: 0; padding: 4px 10px; background: none; }
+.editor.side .side-head .close { font-size: 22px; line-height: 1; }
+.editor.side .side-head .delete { margin-right: 6px; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
+.editor.side .side-head .delete:hover { text-decoration-thickness: 2px; }
+/* The questions take the room they need, and what comes after them follows straight on (it was held at the
+   bottom of the panel while there were more questions than fitted). If they outgrow the panel, they scroll. */
+.editor.side .side-body { flex: 0 1 auto; min-height: 0; overflow: auto; padding: 24px 24px 4px; }
+.editor.side .block { margin-bottom: 22px; }
+.editor.side h3 { margin: 0 0 10px; font-size: 14px; }
+.editor.side .types { display: flex; flex-wrap: wrap; gap: 8px; }
+.editor.side .type { display: flex; gap: 8px; padding: 7px 12px; }
+.editor.side .type .swatch { width: 14px; height: 14px; }
+.editor.side .type strong { font-weight: normal; }
+/* What the layer under the pointer means. The space for two lines is always there, so nothing moves when it shows. */
+.editor.side .type-help { min-height: 36px; margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--guide); }
+.editor.side .type-help + input { margin-top: 2px; }
+/* Asking on from an observation: a strip at the bottom of the panel with one more question and two plain
+   text answers. */
+.editor.side .ask { flex: none; margin: 0; padding: 26px 24px 40px; border-top: var(--border); }
+.editor.side .ask h3 { margin: 0 0 12px; }
+.editor.side .ask-buttons { display: flex; flex-direction: column; align-items: flex-start; }
+.editor.side .ask-buttons button { display: flex; gap: 10px; border: 0; padding: 6px 0; background: none; text-align: left; }
+.editor.side .ask-buttons i { font-style: normal; }
+.editor.side .ask-buttons span { text-decoration: underline; text-underline-offset: 4px; }
+.editor.side .ask-buttons button:hover span { text-decoration-thickness: 2px; }
+.editor.side .ask-buttons button:disabled { color: #aaaaaa; }
+
+/* Confirmation dialog */
+#dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+}
+.dialog-box { width: 400px; padding: 32px; background: var(--paper); border: var(--border); }
+.dialog-box p { margin: 0 0 28px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+/* The connection handle of a card that is not selected shows while the pointer is over the card. */
+.hover-handle { display: none; }
+[data-item-id]:hover .hover-handle { display: inline; }
+#board.busy .hover-handle { display: none; }
+
+/* The choices shown at the middle of a selected connection: line, one way, both ways, reverse. */
+#connection-menu { position: absolute; z-index: 4; display: flex; transform: translate(-50%, 14px); background: var(--paper); }
+#connection-menu button { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+#connection-menu button + button { border-left: 0; }
+
+/* A note being typed: no connection handle or resize grip, and a frame around the text box to drag it by. */
+#board.typing [data-handle], #board.typing [data-resize] { display: none; }
+.editor.inline { box-sizing: content-box; padding: 10px; margin: -10px; background: transparent; cursor: move; }
+.editor.inline textarea { cursor: text; background: var(--paper); }
+
+/* The stages of the work, in one of two looks (STEPS_STYLE in js/config.js). In both, the current step is
+   bold with a heavy line under it and nothing is filled with black, so that the aim stays the heaviest
+   thing on the page. Under the steps are the question the current stage asks, one line of guidance and a
+   link to the next stage.
+   'line': the steps are a line of text above the question, inside the board. */
+#view-switch button { border: 0; border-bottom: 3px solid transparent; background: none; }
+#view-switch button b { font-weight: inherit; }
+#view-switch button:hover { background: none; border-bottom-color: var(--halo); }
+#view-switch button[aria-pressed="true"], #view-switch button[aria-pressed="true"]:hover { background: none; color: var(--ink); font-weight: bold; border-bottom-color: var(--ink); }
+.steps-line #view-switch { display: flex; gap: 28px; margin-bottom: 18px; pointer-events: auto; }
+.steps-line #view-switch button { padding: 0 0 6px; }
+/* 'rail': the steps are under one another in a narrow rail down the left edge of the board, the side away
+   from the panel. Each is its number with its name under it; the current one has the heavy line beside it.
+   The question of the stage starts to the right of the rail. */
+.steps-rail #view-switch { position: absolute; left: 0; top: 0; bottom: 0; z-index: 2; width: 84px; display: flex; flex-direction: column; background: var(--paper); border-right: var(--border); }
+.steps-rail #view-switch button { display: block; padding: 16px 4px 14px; border-bottom: 0; border-left: 3px solid transparent; text-align: center; }
+.steps-rail #view-switch button b { display: block; font-size: 17px; line-height: 1.2; }
+.steps-rail #view-switch button span { display: block; font-size: 11px; }
+.steps-rail #view-switch button:hover { background: var(--wash); border-left-color: transparent; }
+.steps-rail #view-switch button[aria-pressed="true"], .steps-rail #view-switch button[aria-pressed="true"]:hover { background: none; border-left-color: var(--ink); }
+.steps-rail #view-caption { left: 84px; }
+/* With the rail, the page is laid out in two columns that run from the aim down through the board: the
+   narrow one holds the word AIM and, under it, the steps; the wide one holds the aim itself and, under it,
+   the question of the stage, both starting at the same place. */
+.steps-rail #aim-title { display: flex; align-items: stretch; padding: 0; }
+/* The word AIM is as large as the aim beside it and stands on the same line of text. */
+.steps-rail #aim-label { flex: none; width: 84px; margin: 0; padding: 22px 0; text-align: center; font-size: 18px; font-weight: 500; line-height: 1.35; letter-spacing: 1.5px; }
+.steps-rail #aim-text { flex: 1; max-width: none; padding: 22px 24px 22px 24px; }
+/* The arrow at the bottom left of the board puts the rail away and brings it back. */
+#rail-toggle { position: absolute; left: 0; bottom: 0; z-index: 3; width: 84px; padding: 8px 0 10px; border: 0; border-top: var(--border); border-right: var(--border); font-size: 20px; line-height: 1; }
+.rail-away #view-switch { display: none; }
+.rail-away #rail-toggle { width: 44px; }
+
+
+/* What the view that is showing is for: the question it answers, in bold, and one line on how to use it.
+   It sits at the top left of the board, on the board's white. */
+#view-caption { position: absolute; left: 0; top: 0; z-index: 1; max-width: 480px; padding: 18px 24px 16px; background: var(--paper); pointer-events: none; }
+#view-question { display: block; margin-bottom: 6px; font-size: 15px; line-height: 1.3; }
+/* The step's own sentence in the step with analyses, above the row of them. */
+/* (The step's own sentence is #view-question in every step.) */
+#view-how { display: block; font-size: 12px; line-height: 1.5; color: var(--guide); }
+
+#analysis-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; margin-bottom: 10px; width: fit-content; max-width: 100%; }
+#analysis-tabs button { font-size: 12px; padding: 5px 10px; }
+#analysis-tabs #analysis-add { border-color: transparent; text-decoration: underline; padding-left: 4px; padding-right: 4px; }
+/* An analysis is one box: its name, and at its end a cross that removes it. */
+#analysis-tabs .analysis { display: inline-flex; border: var(--border); }
+#analysis-tabs .analysis button { border: 0; }
+#analysis-tabs .analysis [data-remove] { padding: 5px 9px 5px 2px; font-size: 14px; line-height: 1; color: var(--muted); }
+#analysis-tabs .analysis [data-remove]:hover { color: var(--ink); background: none; }
+#analysis-tabs .analysis.on { background: var(--ink); }
+#analysis-tabs .analysis.on button, #analysis-tabs .analysis.on button:hover { background: none; color: var(--paper); }
+#analysis-tabs .analysis.on [data-remove] { color: #bbbbbb; }
+#analysis-tabs .analysis.on [data-remove]:hover { color: var(--paper); }
+/* What + New analysis offers: one row per choice, its name in bold and one line about it. */
+#analysis-menu { display: flex; flex-direction: column; margin: 0 0 12px; border: var(--border); background: var(--paper); max-width: 520px; }
+#analysis-menu button { display: block; text-align: left; border: 0; border-bottom: 1px solid #dddddd; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+#analysis-menu button:last-child { border-bottom: 0; }
+#analysis-menu button strong { display: block; font-size: 13px; }
+#analysis-menu button span { color: var(--guide); }
+/* In the stage with analyses the row of them is the first thing in the corner; the question and the line
+   under it belong to the one that is pressed. */
+#analysis-bar { position: relative; pointer-events: auto; margin-top: 18px; }
+#analysis-bar #analysis-tabs { margin-bottom: 0; }
+/* The menu opens over the box, so that the box does not move. */
+#analysis-bar #analysis-menu { position: absolute; left: 0; top: 100%; z-index: 3; margin: 6px 0 0; width: 460px; }
+#view-caption:has(#analysis-bar:not([hidden])) { max-width: 640px; }
+
+/* The Reflect step: the questions about the aim as a page of their own, in place of the board, in one
+   column in the middle of the window. Larger than a panel: this is where the work starts. */
+.editor.form.factor.side.aim.page { left: 0; width: auto; display: block; overflow: auto; border: 0; padding: 0; }
+.steps-rail .editor.form.factor.side.aim.page { left: 84px; }
+.steps-rail.rail-away .editor.form.factor.side.aim.page { left: 0; }
+/* The tool speaks in the top left corner; the broker's own writing is in the middle, where the board is in
+   the other steps. Left-aligned under the corner text, the questions were too easily read as more of it. */
+.editor.aim.page .page-body { max-width: 620px; margin: 0 auto; padding: 150px 24px 120px; }
+/* Like a page of a notebook, not a form: no boxes. A question is a line of text, and the answer is written
+   under it on a single thin rule that grows with the writing. The rule darkens where the cursor is. */
+.editor.aim.page .block { margin-bottom: 44px; }
+.editor.aim.page h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; line-height: 1.4; }
+.editor.aim.page textarea {
+  display: block; width: 100%; resize: none; overflow: hidden;
+  border: 0; border-bottom: 1px solid var(--band); border-radius: 0; outline: 0;
+  padding: 8px 0 10px; background: none;
+  font-size: 17px; line-height: 1.55;
+}
+.editor.aim.page textarea:focus { border-bottom-color: var(--ink); }
+/* The aim is the one heavy thing on the page: set apart, larger, on a heavier rule. */
+.editor.aim.page .aim-main { margin-top: 72px; }
+.editor.aim.page .aim-main h3 { font-size: 18px; font-weight: bold; }
+.editor.aim.page .aim-main textarea { font-size: 24px; font-weight: 500; line-height: 1.35; padding: 10px 0 14px; border-bottom: 2px solid var(--ink); }
+/* The step's opening sentence stays in the top left corner, over the page, as in the other steps. */
+.reflecting #view-caption { z-index: 6; }
+
+/* What was observed is written on a thin rule that grows with the writing, as on the Reflect page. */
+.editor.side textarea.line {
+  display: block; width: 100%; resize: none; overflow: hidden;
+  border: 0; border-bottom: 1px solid var(--band); outline: 0;
+  padding: 4px 0 10px; background: none; font-size: 15px; line-height: 1.5;
+}
+.editor.side textarea.line:focus { border-bottom-color: var(--ink); }
+
+/* Which layers of observations the analysis takes in: under the row of analyses, one button per layer that
+   looks like the strip on a card. In: the layer's tint and a solid outline. Left out: white, a dotted
+   outline and grey text. */
+#analysis-layers { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+/* The analysis in the side panel: its question, a grey line on what it is good for, and the layer buttons;
+   at the foot, set off by a line like the foot of an observation's panel, what the broker takes from it. */
+/* Three levels, for this panel only (an observation's panel is not touched by any of this):
+   1 the analysis's question is the headline of the panel, larger than anything else in it;
+   2 the name of the filter is a quiet label for the buttons under it, small and grey, not a question;
+   3 the question at the foot is a question to the broker, the same size as the questions about an observation. */
+.editor.analysis .lead { margin-bottom: 28px; }
+.editor.analysis .lead h3 { margin-bottom: 8px; font-size: 18px; line-height: 1.3; }
+.editor.analysis .filter h3, .editor.analysis .lens h3 { margin-bottom: 8px; font-size: 12px; font-weight: normal; color: var(--guide); }
+.editor.analysis .why { margin: 0; font-size: 12px; line-height: 1.5; color: var(--guide); }
+.editor.analysis #analysis-layers { margin-top: 0; }
+/* The broker's own lenses: per scale, the choice and under it the words at its two ends, side by side. */
+.editor.analysis .lens { margin-bottom: 16px; }
+.editor.analysis .lens select, .editor.analysis .lens input { font: inherit; font-size: 13px; padding: 6px 8px; border: var(--border); background: var(--paper); color: inherit; border-radius: 0; box-sizing: border-box; width: 100%; }
+.editor.analysis .lens .ends { display: flex; gap: 8px; margin-top: 8px; }
+.editor.analysis .lens .ends[hidden] { display: none; }
+.editor.analysis .lens + .filter { margin-top: 28px; }
+#analysis-layers button { padding: 5px 10px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; background: var(--tint); border: 1px solid var(--ink); }
+#analysis-layers button[aria-pressed="true"], #analysis-layers button[aria-pressed="true"]:hover { background: var(--tint); color: var(--ink); }
+#analysis-layers button[aria-pressed="false"], #analysis-layers button[aria-pressed="false"]:hover { background: var(--paper); border: 1px dotted var(--muted); color: var(--muted); }
+
+/* The last step, Carry on: the same notebook page as Reflect. The aim comes first here, so it needs no
+   room above it. */
+.editor.aim.page.carry .aim-main { margin-top: 0; margin-bottom: 72px; }
+.editor.aim.page.carry .endings-label { margin: 36px 0 10px; font-size: 12px; line-height: 1.5; color: var(--guide); }
+.editor.aim.page.carry .endings { display: flex; gap: 12px; }
+
+/* The document made by Save as PDF: only it is printed, and it only shows in print. */
+#print-doc { display: none; }
+@media print {
+  @page { margin: 18mm; }
+  @page wide { size: A4 landscape; margin: 12mm 14mm; }
+  #print-doc .wide { page: wide; }
+  html, body { height: auto; }
+  body { display: block; background: #fff; }
+  body > *:not(#print-doc) { display: none !important; }
+  #print-doc { display: block; font-size: 12pt; line-height: 1.5; color: #000; }
+  #print-doc .sheet { break-before: page; }
+  #print-doc .label { margin: 0 0 6pt; font-size: 8pt; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+  #print-doc h1 { margin: 0 0 28pt; padding-bottom: 12pt; border-bottom: 2px solid #000; font-size: 22pt; font-weight: 500; line-height: 1.3; }
+  #print-doc h2 { margin: 0 0 14pt; font-size: 16pt; font-weight: bold; line-height: 1.3; }
+  #print-doc h3 { margin: 18pt 0 4pt; font-size: 11pt; font-weight: bold; break-after: avoid; }
+  #print-doc p { margin: 0; white-space: pre-wrap; }
+  #print-doc .picture { margin: 0 0 8pt; break-inside: avoid; }
+  #print-doc .picture svg { display: block; width: 100%; height: auto; max-height: 135mm; }
+}
+
+/* The tour: a strip along the bottom of the window, under the board. It is the one black thing on the page,
+   so that it is seen, and it slides up when it appears. On the left the name of the step and one caption; on
+   the right Back, where it is, Next, and the way out. Its height is fixed (four lines of caption, which the last screen needs), so that
+   nothing on the page moves from one screen to the next. */
+#tour { position: relative; z-index: 21; flex: none; display: flex; align-items: center; gap: 12px; height: 146px; padding: 0 24px; background: var(--ink); color: var(--paper); animation: tour-in 0.35s ease-out; }
+@keyframes tour-in { from { transform: translateY(100%); } to { transform: none; } }
+/* The heading over the caption is always at the same height, whether the caption has one line or two. */
+#tour-caption { flex: 1; align-self: flex-start; max-width: 880px; margin: 18px auto 0 0; padding-right: 24px; }
+/* Afterwards, with one line and no heading, the strip is lower. */
+#tour.after { height: 92px; }
+#tour.after #tour-caption { align-self: center; margin-top: 0; }
+#tour-step { display: block; margin-bottom: 4px; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: #bbbbbb; }
+#tour-step:empty { display: none; }
+#tour-text { display: block; font-size: 16px; line-height: 1.4; }
+#tour-count { min-width: 44px; font-size: 12px; text-align: center; color: #bbbbbb; white-space: nowrap; }
+#tour button { white-space: nowrap; color: var(--paper); background: none; border-color: var(--paper); }
+#tour #tour-back, #tour #tour-next { min-width: 76px; }
+#tour.last #tour-next { min-width: 0; }
+#tour button:hover { background: #444444; }
+#tour button:focus-visible, #tour-welcome button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+#tour button:disabled, #tour button:disabled:hover { color: #777777; border-color: #777777; background: none; }
+#tour .primary, #tour .primary:hover { background: var(--paper); color: var(--ink); }
+#tour .link, #tour .link:hover { margin-left: 8px; border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 4px; }
+#tour .link:hover { text-decoration-thickness: 2px; }
+/* The light: the page washed out in white (as the board is behind a question), with openings on what the
+   caption speaks of and a frame around the one it points at. Clicks pass through it: the example can be
+   tried at any point. */
+#tour-spot { position: fixed; left: 0; top: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
+#tour-spot .wash { fill: rgba(255, 255, 255, 0.7); }
+#tour-spot .frame { fill: none; stroke: var(--ink); stroke-width: 2; }
+#tour-spot .frame.pulse { animation: tour-pulse 0.5s ease-out 0.25s 2; }
+@keyframes tour-pulse { 0% { stroke-width: 2; } 40% { stroke-width: 7; } 100% { stroke-width: 2; } }
+/* The window the tour opens with: what the tool is, its four steps, and the choice to be shown around. */
+#tour-welcome { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.85); }
+#tour-welcome .dialog-box { width: 520px; max-width: calc(100% - 32px); padding: 40px 44px 36px; border: 2px solid var(--ink); }
+#tour-welcome h2 { margin: 0 0 24px; font-size: 22px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+#tour-welcome p { margin: 0 0 22px; font-size: 15px; }
+#tour-welcome ol { list-style: none; margin: 0 0 26px; padding: 0; border-top: var(--border); }
+#tour-welcome li { display: grid; grid-template-columns: 28px 100px 1fr; align-items: baseline; padding: 11px 0; border-bottom: var(--border); font-size: 14px; }
+#tour-welcome li b { font-size: 17px; font-weight: 500; }
+#tour-welcome li strong { font-weight: bold; }
+/* The line about the tour is the last one, straight over its two buttons (Iida). */
+#tour-welcome #tour-welcome-note { margin-bottom: 8px; }
+#tour-welcome #tour-welcome-offer { margin-bottom: 28px; }
+#tour-welcome .primary, #tour-welcome .primary:hover { background: var(--ink); color: var(--paper); }
+@media (prefers-reduced-motion: reduce) { #tour, #tour-spot .frame.pulse { animation: none; } }
+/* The window about the beta: the same frame as the tour's window. */
+#beta-notice { position: fixed; inset: 0; z-index: 31; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.85); }
+#beta-notice[hidden] { display: none; }
+#beta-notice .dialog-box { width: 560px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); overflow: auto; padding: 52px 56px 44px; border: 2px solid var(--ink); }
+#beta-notice #beta-notice-label { margin: 0 0 14px; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+#beta-notice h2 { margin: 0 0 32px; font-size: 22px; font-weight: 500; line-height: 1.3; }
+#beta-notice-text p { margin: 0 0 22px; font-size: 15px; line-height: 1.55; }
+#beta-notice #beta-notice-contact { margin: 36px 0 36px; padding-top: 28px; border-top: var(--border); font-size: 13px; line-height: 2; }
+#beta-notice-contact strong, #instructions-contact strong { font-weight: bold; }
+#beta-notice-contact a { color: inherit; }
+#beta-notice .primary, #beta-notice .primary:hover { background: var(--ink); color: var(--paper); }
+#beta-notice button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media print { #tour, #tour-spot, #tour-welcome, #beta-notice { display: none !important; } }
+
+/* On a page of questions (Reflect, Articulate) the step's sentence is on a white band as wide as the page, and
+   the page scrolls under it. (It was as wide as its text, and a heading scrolled behind it lost its first letters.) */
+.reflecting #view-caption { right: 0; max-width: none; }
+.reflecting #view-question, .reflecting #view-how { max-width: 432px; }
+
+/* The tag after the name of the tool that says it is in beta. More about it shows under the tag while the
+   pointer or the keyboard is on it. */
+#toolbar .brand { display: flex; align-items: center; gap: 10px; }
+#beta { position: relative; padding: 2px 7px 1px; border: var(--border); font-size: 10px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; cursor: default; }
+#beta-info { display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 8; width: 280px; padding: 12px 14px; border: var(--border); background: var(--paper); font-size: 12px; font-weight: normal; line-height: 1.5; letter-spacing: 0; text-transform: none; }
+#beta:hover #beta-info, #beta:focus #beta-info { display: block; }
+#beta-info:empty { display: none !important; }
+#beta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* The Instructions hang from their button in the toolbar, touching it, over the aim and the board (Iida,
+   2026-11-30; they hung from the top of the board, under the aim). Where exactly is set by js/ui.js. */
+#instructions-panel { position: fixed; z-index: 25; border-top: var(--border); }
+
+/* The broker's own analysis: its name is written where a ready-made one has its question. */
+.editor.analysis .lead input.name { display: block; width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 0 0 6px; border: 0; border-bottom: var(--border); border-radius: 0; background: none; color: inherit; font: inherit; font-size: 18px; font-weight: bold; line-height: 1.3; outline: none; }
+.editor.analysis .lead input.name:focus { border-bottom-color: var(--ink); }
+.editor.analysis .lead input.name::placeholder { color: var(--guide); font-weight: normal; opacity: 0.7; }
+/* Articulate: the takeaways from Analyze, for reading. Not lines to write on, so no rules under them. */
+.editor.aim.page.carry .takeaways { margin: 0 0 56px; }
+.editor.aim.page.carry .takeaways-label { margin: 0 0 14px; font-size: 12px; line-height: 1.5; color: var(--guide); }
+.editor.aim.page.carry .takeaway { margin: 0 0 18px; padding-left: 14px; border-left: var(--border); }
+.editor.aim.page.carry .takeaway h4 { margin: 0 0 2px; font-size: 12px; font-weight: bold; }
+.editor.aim.page.carry .takeaway p { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; }
+
+/* The welcome page, before the tool itself on a new board: it covers everything, toolbar included. Text in
+   a centred column like Reflect's page; the two ways of working are two outlined boxes side by side. */
+/* Type on these pages comes in four sizes (14, 16, 20, 28) and the gaps in steps of 8. The page is centred by
+   its own margins, not by the container: in a window shorter than the page it then starts at the top and
+   scrolls, where centring by the container would put its top out of reach. */
+#welcome { position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; background: var(--paper); }
+#welcome[hidden] { display: none; }
+.welcome-page { width: 640px; max-width: calc(100% - 48px); margin: auto; padding: 40px 0; }
+#welcome h1 { margin: 0 0 24px; font-size: 28px; font-weight: 500; line-height: 1.25; }
+/* The welcome itself is larger and stands with the title; after a wide gap, the lead-in to the question is
+   smaller and sits close above the question. */
+#welcome-text { margin: 0 0 64px; font-size: 20px; line-height: 1.5; }
+#welcome-text p { margin: 0; }
+#welcome-intro { max-width: 35em; margin: 0 0 24px; font-size: 16px; line-height: 1.6; }
+#welcome-intro[hidden] { display: none; }
+/* The question is larger than the names of the boxes it asks about, and nearer to them than to the text above. */
+#welcome h2 { margin: 0 0 16px; font-size: 20px; font-weight: bold; line-height: 1.3; }
+.welcome-options { display: flex; gap: 16px; }
+.welcome-options button { flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; position: relative; padding: 24px; text-align: left; background: var(--paper); border: 1px solid var(--ink); font: inherit; color: var(--ink); cursor: pointer; }
+.welcome-options button:hover { background: var(--wash); }
+.welcome-options button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.welcome-options strong { margin-bottom: 8px; padding-right: 32px; font-size: 16px; font-weight: bold; }
+.welcome-options span { font-size: 16px; line-height: 1.5; color: var(--guide); }
+@media (max-width: 680px) { .welcome-options { flex-direction: column; } }
+@media print { #welcome { display: none !important; } }
+
+/* At the top of the Reflect page: the two kinds of aim, the chosen one bold on a heavy line like the step
+   that is showing in the rail. */
+.editor.aim.page .aim-focus { display: flex; gap: 28px; margin-bottom: 56px; }
+.editor.aim.page .aim-focus button { padding: 0 0 6px; background: none; border: 0; border-bottom: 2px solid transparent; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+.editor.aim.page .aim-focus button:hover { border-bottom-color: var(--band); }
+.editor.aim.page .aim-focus button[aria-pressed="true"] { font-weight: bold; border-bottom-color: var(--ink); }
+.editor.aim.page .aim-focus button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Each box is a choice and says so before any click: an empty circle in its corner, filled in the chosen one.
+   The chosen box also has a heavier outline, drawn inside it so that its edges stay where they were. */
+.welcome-options button::after { content: ''; position: absolute; top: 24px; right: 24px; width: 18px; height: 18px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.welcome-options button[aria-pressed="true"], .welcome-options button[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.welcome-options button[aria-pressed="true"]::after, .welcome-options button[aria-checked="true"]::after { background: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
+.welcome-more { min-height: 78px; margin: 28px 0 28px; font-size: 15px; line-height: 1.6; }
+.welcome-foot { display: flex; align-items: center; gap: 16px; }
+/* A box's list of points: each on its own line behind a dash, the box's top edges aligned. */
+.welcome-options { align-items: stretch; }
+.welcome-options button { justify-content: flex-start; }
+.welcome-options .point { position: relative; padding-left: 16px; }
+.welcome-options .point::before { content: '–'; position: absolute; left: 0; }
+.welcome-more[hidden] { display: none; }
+.welcome-more[hidden] + .welcome-foot { margin-top: 32px; }
+#welcome-start, #welcome-start:hover { padding: 12px 24px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+#welcome-start:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* The line beside Start; when Start is pressed before a box is chosen it says what is missing, in ink. */
+#welcome-later { font-size: 14px; color: var(--guide); }
+#welcome-later.missing { color: var(--ink); }
+
+/* The page that asks about earlier work: the same look. Its buttons are outlined, the first of each pair filled. */
+.welcome-page[hidden] { display: none; }
+#welcome-back h2 { margin-top: 40px; }
+#welcome-back .back-foot { margin-top: 32px; }
+#welcome-back .welcome-foot button { padding: 12px 24px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font: inherit; font-size: 16px; cursor: pointer; }
+#welcome-back .welcome-foot button:hover { background: var(--wash); }
+#welcome-back .welcome-foot .primary, #welcome-back .welcome-foot .primary:hover { background: var(--ink); color: var(--paper); }
+#welcome-back .welcome-foot button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+#welcome-back .welcome-more { min-height: 0; }
+/* Over these pages: a message about a file that could not be opened, and the question before one replaces the board. */
+#notice { position: relative; z-index: 32; }
+#dialog { z-index: 33; }
+/* A fixed height, so that the page does not shift when what follows from a choice appears under the boxes. */
+#welcome-back { min-height: 400px; box-sizing: content-box; }
+/* On Reflect the aim is the first question: the room that was above it is now under it. */
+.editor.aim.page .aim-main.aim-first { margin-top: 0; margin-bottom: 72px; }

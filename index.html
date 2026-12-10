@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Brokers tool</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="toolbar">
+    <span class="brand">
+      <span class="title">Brokers tool</span>
+      <span id="beta" tabindex="0" aria-describedby="beta-info" hidden><span id="beta-label"></span><span id="beta-info" role="tooltip"></span></span>
+    </span>
+    <span class="group">
+      <button id="add-factor" type="button">+ Observation</button>
+      <button id="add-action" type="button">+ Action</button>
+      <button id="add-note" type="button">+ Note</button>
+    </span>
+    <span class="group">
+      <button id="undo" type="button">Undo</button>
+      <button id="redo" type="button">Redo</button>
+    </span>
+    <span class="group right">
+      <!-- Save opens a small menu of the two ways to save (SAVE_MENU in js/config.js). -->
+      <span id="save-wrap">
+        <button id="save-file" type="button" aria-expanded="false" aria-controls="save-menu">Save</button>
+        <div id="save-menu" hidden></div>
+      </span>
+      <button id="open-file" type="button">Open file</button>
+      <button id="clear-board" type="button">Clear board</button>
+    </span>
+    <span class="group">
+      <button id="demo" type="button" aria-pressed="false">Demo</button>
+      <button id="instructions-toggle" type="button" aria-expanded="false" aria-controls="instructions-panel">Instructions</button>
+    </span>
+    <!-- Hidden for now; set FILE_BUTTONS to true in js/config.js to bring them back. -->
+    <span class="group" id="file-buttons" hidden>
+      <button id="export" type="button">Export</button>
+      <button id="open" type="button">Open board file</button>
+      <button id="new" type="button">New board</button>
+    </span>
+    <input type="file" id="file-input" accept=".json,application/json" hidden>
+  </header>
+
+  <button id="aim-title" type="button">
+    <span id="aim-label"></span>
+    <span id="aim-text"></span>
+  </button>
+
+  <div id="notice" hidden>
+    <span id="notice-text"></span>
+    <button id="notice-close" type="button">Dismiss</button>
+  </div>
+
+  <main id="stage">
+    <nav id="view-switch"></nav>
+    <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div id="instructions-panel" class="panel right" hidden>
+      <div class="body">
+        <ol id="instructions-list"></ol>
+        <ul id="instructions-tips"></ul>
+        <p id="instructions-contact" hidden></p>
+      </div>
+    </div>
+
+    <p id="board-hint"></p>
+
+    <div id="view-caption">
+      <strong id="view-question"></strong>
+      <span id="view-how"></span>
+      <div id="analysis-bar" hidden></div>
+    </div>
+    <button id="rail-toggle" type="button" hidden></button>
+
+    <div id="connection-menu" hidden>
+      <button type="button" data-arrow="none"></button>
+      <button type="button" data-arrow="one"></button>
+      <button type="button" data-arrow="both"></button>
+      <button type="button" data-arrow="reverse"></button>
+    </div>
+
+    <div id="editor" class="editor" hidden></div>
+  </main>
+
+  <!-- The tour of the tool on the demo board (js/tour.js): its captions and buttons in a strip along the
+       bottom, the light it puts on one part of the page, and the window it opens with. -->
+  <footer id="tour" hidden>
+    <p id="tour-caption"><span id="tour-step"></span><span id="tour-text"></span></p>
+    <button id="tour-back" type="button"></button>
+    <span id="tour-count"></span>
+    <button id="tour-next" type="button" class="primary"></button>
+    <button id="tour-replay" type="button" class="link"></button>
+    <button id="tour-leave" type="button"></button>
+  </footer>
+  <svg id="tour-spot" xmlns="http://www.w3.org/2000/svg" hidden><mask id="tour-mask"><rect width="100%" height="100%" fill="#fff"></rect><g id="tour-holes"></g></mask><rect class="wash" width="100%" height="100%" mask="url(#tour-mask)"></rect><rect class="frame"></rect></svg>
+  <div id="tour-welcome" hidden>
+    <div class="dialog-box" role="dialog" aria-labelledby="tour-welcome-title">
+      <h2 id="tour-welcome-title"></h2>
+      <p id="tour-welcome-lead"></p>
+      <ol id="tour-welcome-steps"></ol>
+      <p id="tour-welcome-note"></p>
+      <p id="tour-welcome-offer"></p>
+      <div class="dialog-actions">
+        <button id="tour-welcome-no" type="button"></button>
+        <button id="tour-welcome-yes" type="button" class="primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Says that the tool is in beta, and which version: shown on the first visit (BETA.notice in js/config.js). -->
+  <div id="beta-notice" hidden>
+    <div class="dialog-box" role="dialog" aria-labelledby="beta-notice-title">
+      <p id="beta-notice-label"></p>
+      <h2 id="beta-notice-title"></h2>
+      <div id="beta-notice-text"></div>
+      <p id="beta-notice-contact"></p>
+      <div class="dialog-actions">
+        <button id="beta-notice-ok" type="button" class="primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Before the tool itself, on a new board: what the tool is for, and the choice between working alone
+       and working together (WELCOME in js/config.js). -->
+  <div id="welcome" hidden>
+    <!-- When this browser already holds work: continue it, or start anew (WELCOME_BACK in js/config.js). -->
+    <div id="welcome-back" class="welcome-page" role="dialog" aria-labelledby="back-title" hidden>
+      <h1 id="back-title"></h1>
+      <h2 id="back-question"></h2>
+      <div id="back-options" class="welcome-options"></div>
+      <div id="back-continue" class="welcome-foot back-foot" hidden>
+        <button id="back-browser" type="button" class="primary"></button>
+        <button id="back-file" type="button"></button>
+      </div>
+      <div id="back-new" hidden>
+        <p id="back-warning" class="welcome-more"></p>
+        <div class="welcome-foot">
+          <button id="back-start" type="button" class="primary"></button>
+          <button id="back-save" type="button"></button>
+        </div>
+      </div>
+    </div>
+    <div id="welcome-page" class="welcome-page" role="dialog" aria-labelledby="welcome-title">
+      <h1 id="welcome-title"></h1>
+      <div id="welcome-text"></div>
+      <p id="welcome-intro"></p>
+      <h2 id="welcome-question"></h2>
+      <div id="welcome-options" class="welcome-options"></div>
+      <p id="welcome-more" class="welcome-more"></p>
+      <div id="welcome-foot" class="welcome-foot">
+        <button id="welcome-start" type="button" class="primary"></button>
+        <span id="welcome-later" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="dialog" hidden>
+    <div class="dialog-box">
+      <p id="dialog-text"></p>
+      <div class="dialog-actions">
+        <button id="dialog-cancel" type="button">Cancel</button>
+        <button id="dialog-save" type="button" hidden>Save file first</button>
+        <button id="dialog-ok" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/interviews.local.js" onerror="this.remove()"></script>
+  <script src="js/examples-start.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/io.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
