@@ -241,7 +241,7 @@ textarea { resize: vertical; }
 .editor.side .type .swatch { width: 14px; height: 14px; }
 .editor.side .type strong { font-weight: normal; }
 /* The themes: each a small name with its three types on one row under it. */
-.editor.side .themes { display: grid; gap: 6px; }
+.editor.side .themes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .editor.side .theme { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--guide); }
 .editor.side .themes .types { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
 .editor.side .themes .type { gap: 6px; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
@@ -263,6 +263,12 @@ textarea { resize: vertical; }
   border: var(--border); padding: 6px 8px; background: var(--paper); font-size: 13px; line-height: 19px;
 }
 .editor.side .themes textarea.own:focus, .editor.side .themes textarea.own.holds { box-shadow: inset 0 0 0 1px var(--ink); }
+/* The broker's own answers used before on this board: as many rows as they need, long ones cut short. */
+.editor.side .themes .types.used { flex-wrap: wrap; margin-bottom: 2px; }
+.editor.side .themes .types.used[hidden] { display: none; }
+.editor.side .themes .types.used .type { max-width: 100%; }
+.editor.side .themes .types.used .type strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.editor.side .themes .types.used .type .swatch { flex: none; }
 /* The colours for the broker's own answer: five columns, five shades down each. */
 .editor.side .own-colours { display: grid; grid-template-columns: repeat(5, 18px); gap: 4px; margin-top: 4px; }
 .editor.side .own-colours[hidden] { display: none; }

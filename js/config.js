@@ -232,15 +232,17 @@ BT.config = {
   // the observation as `relates`). The words on the empty line are Claude's.
   LAYER_OTHER: { id: 'other', name: 'Other', placeholder: 'Write your own' },
   // The colours the broker can give their own answer (asked for by Iida, 2026-12-11: five colours, five
-  // shades each): one list per colour, from pale to strong. Which five, and the shades, are Claude's; none of
-  // them is a colour of the three themes. An observation keeps its choice as `tint`, counted from 1 along
-  // these lists (1 to 5 the first colour, 6 to 10 the second, and so on).
+  // shades each): one list per colour, from pale to strong. The first three are the themes' colours, in the
+  // themes' order, so that an own answer can be made to look like one more type of a theme (Iida, same day);
+  // each holds its theme's three strengths and two between them. The last two, for anything else, are
+  // Claude's choice. An observation keeps its choice as `tint`, counted from 1 along these lists (1 to 5 the
+  // first colour, 6 to 10 the second, and so on).
   OWN_COLOURS: [
+    { name: 'Rose', shades: ['#fbe9ef', '#f6d2de', '#f2bccd', '#eba5bc', '#e58fab'] },
+    { name: 'Yellow', shades: ['#fdf6d8', '#f9ebb3', '#f5e08f', '#eed26b', '#e8c547'] },
+    { name: 'Blue', shades: ['#e9f1fb', '#d2e3f6', '#bcd5f2', '#a3c4ed', '#8ab4e8'] },
     { name: 'Green', shades: ['#eef8f0', '#d3ecd9', '#b5dfc0', '#97d1a8', '#78c28f'] },
-    { name: 'Orange', shades: ['#fef1e6', '#fbdcc0', '#f8c79b', '#f4b176', '#ef9a52'] },
-    { name: 'Purple', shades: ['#f3effb', '#e0d6f4', '#cdbded', '#b9a4e5', '#a58bdc'] },
-    { name: 'Teal', shades: ['#e8f7f6', '#c6ebe9', '#a3dedb', '#80d0cc', '#5ec1bc'] },
-    { name: 'Grey', shades: ['#f4f4f4', '#e2e2e2', '#cfcfcf', '#bcbcbc', '#a8a8a8'] }
+    { name: 'Purple', shades: ['#f3effb', '#e0d6f4', '#cdbded', '#b9a4e5', '#a58bdc'] }
   ],
   // Ids from before 2026-12-11 that a saved board may hold, and what they are read as. The old 'values'
   // (Beliefs and the bigger picture) is read as Values, since it has the same id.

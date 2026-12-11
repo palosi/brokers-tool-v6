@@ -143,8 +143,43 @@ BT.editor = (function () {
         palette.appendChild(dot);
       });
     });
+    // The broker's own answers already on this board, each once with the colour it was first given: buttons
+    // like the types', above the box, to use again. They are read when the panel opens.
+    const same = function (a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); };
+    const usedList = [];
+    S.getBoard().items.forEach(function (it) {
+      const words = it.layer === C.LAYER_OTHER.id && it.relates ? it.relates.replace(/\s+/g, ' ').trim() : '';
+      if (!words || usedList.some(function (u) { return same(u.words, words); })) return;
+      usedList.push({ words: words, tint: it.tint || 0 });
+    });
+    const used = make('div', 'types used');
+    used.hidden = !usedList.length;
+    usedList.forEach(function (u) {
+      const row = make('button', 'type');
+      row.type = 'button';
+      row.setAttribute('data-own', u.words);
+      const swatch = make('i', 'swatch');
+      swatch.style.background = S.ownColour(u.tint) || 'var(--paper)';
+      row.appendChild(swatch);
+      row.appendChild(make('strong', '', u.words));
+      row.addEventListener('click', function () {
+        const on = chosen === C.LAYER_OTHER.id && same(own.value, u.words);
+        chosen = on ? '' : C.LAYER_OTHER.id;
+        own.value = on ? '' : u.words;
+        tint = on ? 0 : u.tint;
+        S.updateItem(id, { layer: chosen, relates: own.value, tint: tint });
+        refresh(); growR();
+      });
+      u.el = row;
+      used.appendChild(row);
+    });
     const refresh = function () {
       own.classList.toggle('holds', chosen === C.LAYER_OTHER.id);
+      usedList.forEach(function (u) {
+        const on = chosen === C.LAYER_OTHER.id && same(own.value, u.words);
+        u.el.classList.toggle('selected', on);
+        u.el.setAttribute('aria-pressed', String(on));
+      });
       palette.hidden = chosen !== C.LAYER_OTHER.id;
       dots.forEach(function (d) { d.el.setAttribute('aria-pressed', String(d.n === tint)); });
       rows.forEach(function (r) {
@@ -181,6 +216,7 @@ BT.editor = (function () {
       themes.appendChild(list);
     });
     themes.appendChild(make('span', 'theme', C.LAYER_OTHER.name));
+    themes.appendChild(used);
     themes.appendChild(own);
     themes.appendChild(palette);
     layerBlock.appendChild(themes);
