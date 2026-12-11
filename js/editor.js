@@ -110,45 +110,42 @@ BT.editor = (function () {
     const layerBlock = block(T.layerQuestion);
     let chosen = item.layer || '';
     const rows = [];
-    const help = make('p', 'type-help');
-    help.setAttribute('aria-live', 'polite');
-    // The line for the broker's own words, shown while Other is chosen.
+    // Other: a line for the broker's own words. Writing on it chooses Other; emptying it takes Other away.
     const growR = function () { own.style.height = 'auto'; own.style.height = own.scrollHeight + 'px'; };
-    const own = textArea(item.relates || '', 1, '', function (v) { S.updateItem(id, { relates: v }); growR(); }, C.LAYER_OTHER.name);
+    const own = textArea(chosen === C.LAYER_OTHER.id ? item.relates || '' : '', 1, C.LAYER_OTHER.placeholder, function (v) {
+      if (v.trim()) chosen = C.LAYER_OTHER.id; else if (chosen === C.LAYER_OTHER.id) chosen = '';
+      S.updateItem(id, { relates: v, layer: chosen });
+      refresh(); growR();
+    }, C.LAYER_OTHER.name);
     own.className = 'line';
+    setTimeout(growR, 0);
     const refresh = function () {
       rows.forEach(function (r) {
         r.el.classList.toggle('selected', r.id === chosen);
         r.el.setAttribute('aria-pressed', String(r.id === chosen));
       });
-      own.hidden = chosen !== C.LAYER_OTHER.id;
-      if (!own.hidden) setTimeout(growR, 0);
     };
     const button = function (l, tint) {
       const row = make('button', 'type');
       row.type = 'button';
       row.setAttribute('data-layer', l.id);
+      // What the word means: shown by the stylesheet right under its row while the pointer or the keyboard is on it.
+      if (l.description) row.setAttribute('data-description', l.description);
       const swatch = make('i', 'swatch');
       swatch.style.background = tint;     // the colour this type has on the card
       row.appendChild(swatch);
       row.appendChild(make('strong', '', l.name));
-      // What the word means, under the buttons while the pointer or the keyboard is on it.
-      const explain = function () { help.textContent = l.description || ''; };
-      const clear = function () { help.textContent = ''; };
-      row.addEventListener('mouseenter', explain);
-      row.addEventListener('focus', explain);
-      row.addEventListener('mouseleave', clear);
-      row.addEventListener('blur', clear);
       row.addEventListener('click', function () {
         chosen = chosen === l.id ? '' : l.id;
         refresh();
-        S.updateItem(id, { layer: chosen });
-        if (chosen === C.LAYER_OTHER.id) own.focus();
+        // One at a time: choosing a type takes away what was written under Other.
+        if (own.value) { own.value = ''; growR(); S.updateItem(id, { layer: chosen, relates: '' }); }
+        else S.updateItem(id, { layer: chosen });
       });
       rows.push({ el: row, id: l.id });
       return row;
     };
-    // Per theme: its name, then its three types on one row. Other comes last, on its own row.
+    // Per theme: its name, then its three types on one row. Other is a fourth name, with the line under it.
     const themes = make('div', 'themes');
     C.LAYER_THEMES.forEach(function (t) {
       themes.appendChild(make('span', 'theme', t.name));
@@ -156,13 +153,9 @@ BT.editor = (function () {
       C.LAYERS.forEach(function (l, i) { if (l.theme === t.id) list.appendChild(button(l, 'var(--layer-' + (i + 1) + ')')); });
       themes.appendChild(list);
     });
+    themes.appendChild(make('span', 'theme', C.LAYER_OTHER.name));
+    themes.appendChild(own);
     layerBlock.appendChild(themes);
-    // Other stands apart from the themes, under a thin line, so that it does not read as one of Big picture's.
-    const last = make('div', 'types other');
-    last.appendChild(button(C.LAYER_OTHER, 'var(--paper)'));
-    layerBlock.appendChild(last);
-    layerBlock.appendChild(own);
-    layerBlock.appendChild(help);
     refresh();
     // Straight under the description, so that it is in view without scrolling the panel.
     left.insertBefore(layerBlock, descBlock.nextSibling);

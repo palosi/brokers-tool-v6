@@ -157,7 +157,8 @@ BT.config = {
 
   // The questions in the observation editor.
   FACTOR_EDITOR: {
-    descriptionQuestion: 'What have you observed?',
+    // Iida's wording since 2026-12-11; until then 'What have you observed?'.
+    descriptionQuestion: 'What is taking place around your aim?',
     // The two sides of an observation. Not asked since 2026-11-29 (`sides: false`): how an observation stands
     // to the aim is a question for Analyze, and the interviewee of 26 November could not answer them for a
     // concrete observation. Answers in saved boards are kept. Set `sides` to true to ask them again.
@@ -216,7 +217,7 @@ BT.config = {
     { id: 'bigpicture', name: 'Big picture' }
   ],
   LAYERS: [
-    // The explanations, shown while the pointer or the keyboard is on a type, are Claude's (2026-12-11).
+    // The explanations, shown right under a type's row while the pointer or the keyboard is on it, are Claude's (2026-12-11).
     { id: 'values', theme: 'people', name: 'Values', description: 'What people hold important' },
     { id: 'habits', theme: 'people', name: 'Habits', description: 'What people usually do, without deciding it each time' },
     { id: 'beliefs', theme: 'people', name: 'Beliefs', description: 'What people take to be true' },
@@ -227,8 +228,9 @@ BT.config = {
     { id: 'imaginaries', theme: 'bigpicture', name: 'Imaginaries', description: 'Shared pictures of what the future could or should be' },
     { id: 'paradigms', theme: 'bigpicture', name: 'Paradigms', description: 'A basic way of thinking that a field or a society takes for granted' }
   ],
-  // One more choice, after the nine: the broker writes their own (kept with the observation as `relates`).
-  LAYER_OTHER: { id: 'other', name: 'Other', description: 'Something else, in your own words' },
+  // After the nine: Other, a fourth name with a line under it where the broker writes their own (kept with
+  // the observation as `relates`). The words on the empty line are Claude's.
+  LAYER_OTHER: { id: 'other', name: 'Other', placeholder: 'Write your own' },
   // Ids from before 2026-12-11 that a saved board may hold, and what they are read as. The old 'values'
   // (Beliefs and the bigger picture) is read as Values, since it has the same id.
   LAYER_OLD: { patterns: 'rules' },
