@@ -10,7 +10,7 @@ BT.state = (function () {
   const HORIZON_IDS = C.HORIZONS.map(function (h) { return h.id; });
   // The answers a board holds: those to the questions asked now, and those kept from questions asked before.
   const ASPIRATION_KEYS = C.ASPIRATION_QUESTIONS.map(function (q) { return q.id; }).concat(C.ASPIRATION_KEPT || []);
-  const FACTOR_TEXTS = ['notes', 'hinders', 'helps'].concat(C.INFLUENCE_QUESTIONS.map(function (q) { return q.id; }));
+  const FACTOR_TEXTS = ['notes', 'hinders', 'helps', 'relates'].concat(C.INFLUENCE_QUESTIONS.map(function (q) { return q.id; }));
   const ACTION_TEXTS = ['who'];
   // The views in which the broker places cards by hand (the ones with bands or axes). A card's place in such a
   // view is kept apart from its place on the map.
@@ -631,7 +631,7 @@ BT.state = (function () {
 
   // Whether an observation is in the analysis that is showing: one with no layer always is.
   api.inAnalysis = function (item) {
-    return !item || !item.layer || api.getLayers().indexOf(item.layer) >= 0;
+    return !item || !item.layer || C.FACTOR_EDITOR.layerWritten || api.getLayers().indexOf(item.layer) >= 0;
   };
 
   // The ready-made analysis that is showing (its entry in C.PRESETS), or null if the broker chose the lenses.

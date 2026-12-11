@@ -167,6 +167,11 @@ BT.config = {
     // "Relates to", not "is": the interviewee of 26 November preferred being asked what an observation relates
     // to over what it is.
     layerQuestion: 'What does this relate to?',
+    // Since 2026-12-11 the answer is written, not chosen: Iida wants to see what brokers write and take the
+    // categories from that. The written answer is shown in the strip along the card's bottom edge. The three
+    // layers (LAYERS below) are then not offered, not shown on cards and not used to filter an analysis;
+    // those in saved boards are kept. Set to false to choose among the layers again.
+    layerWritten: true,
     closeLabel: 'Close',
     deleteLabel: 'Delete',
     // The last part of an observation's panel: one more question about this observation, and two answers
@@ -287,7 +292,10 @@ BT.config = {
   VIEWS: [
     { id: 'map', label: '2  Observe',
       question: 'Now look at where you are steering from.',
-      how: 'Map what you notice around your aim on every level: the day to day, rules and routines, beliefs and the bigger picture. Then look for what connects one level to another.' },
+      // Until 2026-12-11 this named the three layers ("on every level: the day to day, rules and routines,
+      // beliefs and the bigger picture. Then look for what connects one level to another."). Taken out with
+      // the layers (FACTOR_EDITOR.layerWritten), so that the text does not suggest categories.
+      how: 'Map what you notice around your aim. Then look for what connects one observation to another.' },
     // Until 2026-11-26 this stage was '2  Influence': 'Are your observations within your field of influence?',
     // 'Drag each card up or down. At the top is what you can change yourself, at the bottom what is out of
     // your hands.', scale 'I can change this' / 'Out of my hands'. Reworded for the afternoon interview to
@@ -617,7 +625,7 @@ BT.config = {
   // Shown in the Instructions panel, as numbered steps followed by short tips.
   INSTRUCTIONS: [
     'Start with step 1, Reflect: the questions there lead to your aim.',
-    'In Observe, add observations: what you notice around your aim in the day to day, in rules and routines, in beliefs and the bigger picture. Look for what connects one level to another.',
+    'In Observe, add observations: what you notice around your aim. Look for what connects one observation to another.',
     'In Analyze, choose an analysis and drag each card to where it belongs. Write down your takeaways.',
     'In Articulate, put what you now see into words, and save it as a PDF or a file.'
   ],

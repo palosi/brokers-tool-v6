@@ -108,6 +108,14 @@ BT.editor = (function () {
     // away. Nothing is chosen for the broker. What a layer means is shown under the buttons while the
     // pointer or the keyboard is on it.
     const layerBlock = block(T.layerQuestion);
+    // Written in the broker's own words (C.FACTOR_EDITOR.layerWritten), on a line like the description's.
+    if (T.layerWritten) {
+      const rl = textArea(item.relates || '', 1, '', function (v) { S.updateItem(id, { relates: v }); growR(); }, T.layerQuestion);
+      const growR = function () { rl.style.height = 'auto'; rl.style.height = rl.scrollHeight + 'px'; };
+      rl.className = 'line';
+      setTimeout(growR, 0);
+      layerBlock.appendChild(rl);
+    }
     const list = make('div', 'types');
     const help = make('p', 'type-help');
     help.setAttribute('aria-live', 'polite');
@@ -143,8 +151,10 @@ BT.editor = (function () {
       list.appendChild(row);
     });
     refresh();
-    layerBlock.appendChild(list);
-    layerBlock.appendChild(help);
+    if (!T.layerWritten) {
+      layerBlock.appendChild(list);
+      layerBlock.appendChild(help);
+    }
     // Straight under the description, so that it is in view without scrolling the panel.
     left.insertBefore(layerBlock, descBlock.nextSibling);
 
@@ -589,7 +599,7 @@ BT.editor = (function () {
       });
       body.appendChild(row);
     }
-    body.appendChild(filter);
+    if (!C.FACTOR_EDITOR.layerWritten) body.appendChild(filter);     // no layers to filter by when the answer is written
     // The takeaway, in its own strip at the foot, written on a line that grows.
     const foot = block(C.ANALYSIS.takeaway);
     foot.classList.add('ask');

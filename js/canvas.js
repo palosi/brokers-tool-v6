@@ -128,7 +128,10 @@ BT.canvas = (function () {
     // An observation's layer is named in a strip along its bottom edge, across the whole card. The three
     // layers are one colour in three strengths, palest at the surface. An observation with no layer has no strip.
     const bar = [];
-    const layer = cat === 'factor' ? layerOf(item) : null;
+    // When the answer is written (C.FACTOR_EDITOR.layerWritten), the strip holds what was written, with no tint.
+    const written = C.FACTOR_EDITOR.layerWritten;
+    const relates = written && cat === 'factor' ? (item.relates || '').replace(/\s+/g, ' ').trim() : '';
+    const layer = cat !== 'factor' ? null : written ? (relates ? { def: { name: relates, id: 'written' }, index: -1 } : null) : layerOf(item);
     if (layer) {
       // On a card made narrower than the name, the name is cut short.
       measureCtx.font = LABEL_SIZE + 'px ' + style.font;
@@ -138,7 +141,7 @@ BT.canvas = (function () {
         while (str.length > 1 && width(str + '\u2026') > w - 12) str = str.slice(0, -1);
         str = str.trim() + '\u2026';
       }
-      bar.push([{ name: layer.def.id, str: str, need: w, fill: style.layers[layer.index] }]);
+      bar.push([{ name: layer.def.id, str: str, need: w, fill: layer.index < 0 ? style.paper : style.layers[layer.index] }]);
       h += BAR_H;
     }
     // An action has the same square card as an observation, with one dark strip along its bottom edge that
