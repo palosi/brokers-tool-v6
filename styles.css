@@ -256,7 +256,18 @@ textarea { resize: vertical; }
   font-size: 12px; line-height: 18px; color: var(--paper); background: var(--ink);
   pointer-events: none;
 }
-.editor.side .themes textarea.line { margin-top: -4px; }
+/* Other: a box like the types' buttons, to write in. It has a heavier outline while it holds words, as the
+   chosen answer. */
+.editor.side .themes textarea.own {
+  display: block; width: 100%; resize: none; overflow: hidden; outline: 0;
+  border: var(--border); padding: 6px 8px; background: var(--paper); font-size: 13px; line-height: 19px;
+}
+.editor.side .themes textarea.own:focus, .editor.side .themes textarea.own.holds { box-shadow: inset 0 0 0 1px var(--ink); }
+/* The colours for the broker's own answer: five columns, five shades down each. */
+.editor.side .own-colours { display: grid; grid-template-columns: repeat(5, 18px); gap: 4px; margin-top: 4px; }
+.editor.side .own-colours[hidden] { display: none; }
+.editor.side .own-colour { width: 18px; height: 18px; padding: 0; border: 1px solid var(--ink); }
+.editor.side .own-colour[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); position: relative; z-index: 1; }
 /* What the layer under the pointer means. The space for two lines is always there, so nothing moves when it shows. */
 .editor.side .type-help { min-height: 36px; margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--guide); }
 .editor.side .type-help + input { margin-top: 2px; }

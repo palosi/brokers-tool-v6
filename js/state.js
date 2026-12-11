@@ -187,7 +187,14 @@ BT.state = (function () {
     });
   };
 
-  // patch may hold text, kind, layer (an id from C.LAYERS; anything else clears it), types (a list of names), helps, hinders, notes, horizon, w, x, y. Returns false if the item is missing or the kind change is not allowed.
+  // The colour a `tint` stands for (see C.OWN_COLOURS), or '' if it is not one.
+  api.ownColour = function (n) {
+    const all = [];
+    C.OWN_COLOURS.forEach(function (c) { c.shades.forEach(function (s) { all.push(s); }); });
+    return typeof n === 'number' && n % 1 === 0 && n >= 1 && n <= all.length ? all[n - 1] : '';
+  };
+
+  // patch may hold tint, text, kind, layer (an id from C.LAYERS; anything else clears it), types (a list of names), helps, hinders, notes, horizon, w, x, y. Returns false if the item is missing or the kind change is not allowed.
   api.updateItem = function (id, patch) {
     return mutate(function () {
       const item = findItem(id);
@@ -218,6 +225,10 @@ BT.state = (function () {
       });
       if (cat === 'action' && patch.horizon !== undefined) {
         if (HORIZON_IDS.indexOf(patch.horizon) >= 0) item.horizon = patch.horizon; else delete item.horizon;
+      }
+      // The colour of the broker's own answer under Other: a number from 1; anything else takes it away.
+      if (cat === 'factor' && patch.tint !== undefined) {
+        if (api.ownColour(patch.tint)) item.tint = patch.tint; else delete item.tint;
       }
       if (patch.w !== undefined) {
         const w = api.clampWidth(patch.w);
@@ -759,6 +770,7 @@ BT.state = (function () {
       if (cat === 'action' && it.horizon) item.horizon = it.horizon;
       if (cat === 'action') ACTION_TEXTS.forEach(function (key) { if (typeof it[key] === 'string' && it[key].trim()) item[key] = it[key]; });
       if (it.w !== undefined && api.clampWidth(it.w) !== C.ITEM_WIDTH) item.w = api.clampWidth(it.w);
+      if (cat === 'factor' && api.ownColour(it.tint)) item.tint = it.tint;
       // Places in the views with bands. Anything unreadable is dropped: the card then waits beside the bands.
       placed.forEach(function (v) {
         const q = it.views && it.views[v];

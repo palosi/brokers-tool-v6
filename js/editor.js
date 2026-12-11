@@ -113,13 +113,40 @@ BT.editor = (function () {
     // Other: a line for the broker's own words. Writing on it chooses Other; emptying it takes Other away.
     const growR = function () { own.style.height = 'auto'; own.style.height = own.scrollHeight + 'px'; };
     const own = textArea(chosen === C.LAYER_OTHER.id ? item.relates || '' : '', 1, C.LAYER_OTHER.placeholder, function (v) {
-      if (v.trim()) chosen = C.LAYER_OTHER.id; else if (chosen === C.LAYER_OTHER.id) chosen = '';
-      S.updateItem(id, { relates: v, layer: chosen });
+      if (v.trim()) chosen = C.LAYER_OTHER.id; else if (chosen === C.LAYER_OTHER.id) { chosen = ''; tint = 0; }
+      S.updateItem(id, { relates: v, layer: chosen, tint: tint });
       refresh(); growR();
     }, C.LAYER_OTHER.name);
-    own.className = 'line';
+    own.className = 'own';
     setTimeout(growR, 0);
+    // A colour for the broker's own answer: one column per colour, pale at the top. Shown while Other holds
+    // words. Pressing the chosen one again takes the colour away.
+    let tint = chosen === C.LAYER_OTHER.id && item.tint ? item.tint : 0;
+    const palette = make('div', 'own-colours');
+    const dots = [];
+    C.OWN_COLOURS.forEach(function (c, ci) {
+      c.shades.forEach(function (shade, si) {
+        const n = ci * c.shades.length + si + 1;
+        const dot = make('button', 'own-colour');
+        dot.type = 'button';
+        dot.setAttribute('data-tint', String(n));
+        dot.setAttribute('aria-label', c.name + ' ' + (si + 1));
+        dot.style.background = shade;
+        dot.style.gridColumn = String(ci + 1);
+        dot.style.gridRow = String(si + 1);
+        dot.addEventListener('click', function () {
+          tint = tint === n ? 0 : n;
+          S.updateItem(id, { tint: tint });
+          refresh();
+        });
+        dots.push({ el: dot, n: n });
+        palette.appendChild(dot);
+      });
+    });
     const refresh = function () {
+      own.classList.toggle('holds', chosen === C.LAYER_OTHER.id);
+      palette.hidden = chosen !== C.LAYER_OTHER.id;
+      dots.forEach(function (d) { d.el.setAttribute('aria-pressed', String(d.n === tint)); });
       rows.forEach(function (r) {
         r.el.classList.toggle('selected', r.id === chosen);
         r.el.setAttribute('aria-pressed', String(r.id === chosen));
@@ -139,7 +166,7 @@ BT.editor = (function () {
         chosen = chosen === l.id ? '' : l.id;
         refresh();
         // One at a time: choosing a type takes away what was written under Other.
-        if (own.value) { own.value = ''; growR(); S.updateItem(id, { layer: chosen, relates: '' }); }
+        if (own.value) { own.value = ''; tint = 0; growR(); S.updateItem(id, { layer: chosen, relates: '', tint: 0 }); }
         else S.updateItem(id, { layer: chosen });
       });
       rows.push({ el: row, id: l.id });
@@ -155,6 +182,7 @@ BT.editor = (function () {
     });
     themes.appendChild(make('span', 'theme', C.LAYER_OTHER.name));
     themes.appendChild(own);
+    themes.appendChild(palette);
     layerBlock.appendChild(themes);
     refresh();
     // Straight under the description, so that it is in view without scrolling the panel.

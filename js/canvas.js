@@ -128,11 +128,11 @@ BT.canvas = (function () {
     // An observation's layer is named in a strip along its bottom edge, across the whole card. The three
     // layers are one colour in three strengths, palest at the surface. An observation with no layer has no strip.
     const bar = [];
-    // "Other" has no tint and shows what the broker wrote, or its own name while nothing is written.
+    // "Other" shows what the broker wrote (or its own name while nothing is written), in the colour they chose for it, if any.
     let layer = cat === 'factor' ? layerOf(item) : null;
     if (cat === 'factor' && item.layer === C.LAYER_OTHER.id) {
       const own = (item.relates || '').replace(/\s+/g, ' ').trim();
-      layer = { def: { id: C.LAYER_OTHER.id, name: own || C.LAYER_OTHER.name }, index: -1 };
+      layer = { def: { id: C.LAYER_OTHER.id, name: own || C.LAYER_OTHER.name }, index: -1, fill: S.ownColour(item.tint) };
     }
     if (layer) {
       // On a card made narrower than the name, the name is cut short.
@@ -143,7 +143,7 @@ BT.canvas = (function () {
         while (str.length > 1 && width(str + '\u2026') > w - 12) str = str.slice(0, -1);
         str = str.trim() + '\u2026';
       }
-      bar.push([{ name: layer.def.id, str: str, need: w, fill: layer.index < 0 ? style.paper : style.layers[layer.index] }]);
+      bar.push([{ name: layer.def.id, str: str, need: w, fill: layer.index < 0 ? layer.fill || style.paper : style.layers[layer.index] }]);
       h += BAR_H;
     }
     // An action has the same square card as an observation, with one dark strip along its bottom edge that
