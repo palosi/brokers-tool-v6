@@ -563,6 +563,32 @@ BT.editor = (function () {
       body.appendChild(row);
       lensRows.push({ axis: axis, sel: sel, ends: ends });
     });
+    // An analysis in columns: the broker names the groups they work between, one on each line. Each name is
+    // a column on the board (S.getColumns).
+    const groupInputs = [];
+    if (S.getGroups()) {
+      const g = S.currentPreset().groups;
+      const row = block(g.ask);
+      row.classList.add('groups');
+      let naming = false;
+      S.getGroups().forEach(function (name, i) {
+        const input = make('input', '');
+        input.type = 'text';
+        input.placeholder = g.lines[i] || '';
+        input.setAttribute('aria-label', g.lines[i] || g.ask);
+        input.setAttribute('data-group', String(i));
+        input.addEventListener('focus', function () { naming = S.begin(); });
+        input.addEventListener('blur', function () { if (naming) S.commit(); naming = false; });
+        input.addEventListener('input', function () {
+          const all = S.getGroups();
+          all[i] = input.value;
+          S.setGroups(all);
+        });
+        row.appendChild(input);
+        groupInputs.push(input);
+      });
+      body.appendChild(row);
+    }
     body.appendChild(filter);
     // The takeaway, in its own strip at the foot, written on a line that grows.
     const foot = block(C.ANALYSIS.takeaway);
@@ -582,6 +608,10 @@ BT.editor = (function () {
       buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(inNow.indexOf(b.getAttribute('data-layer')) >= 0)); });
       if (document.activeElement !== ta && ta.value !== S.getTakeaway()) { ta.value = S.getTakeaway(); grow(); }
       if (nameInput && document.activeElement !== nameInput && nameInput.value !== S.getAnalysisName()) nameInput.value = S.getAnalysisName();
+      const G = S.getGroups() || [];
+      groupInputs.forEach(function (input, i) {
+        if (document.activeElement !== input && input.value !== (G[i] || '')) input.value = G[i] || '';
+      });
       const L = S.getLenses();
       lensRows.forEach(function (r) {
         const l = L[r.axis];

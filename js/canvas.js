@@ -235,6 +235,47 @@ BT.canvas = (function () {
     }
   }
 
+  // An analysis in columns (S.getColumns). The columns are drawn like the scales, in fine dots: a dotted rule
+  // between each two, and the name of each above it (muted while a group has no name yet). They do not
+  // follow the room the cards take up on the map: the first column always starts at the same place and all
+  // are equally wide, so that a card put in a column is still in it when the map changes or a group is added
+  // at the end. They are as high as what has been put in them needs.
+  // An observation the broker has not put anywhere yet waits to the left of the columns, in a pile as high
+  // as the columns, so that nothing looks sorted before it is. Once dropped it stays where it was dropped,
+  // as in every analysis. A note with no place of its own here stays beside its observation.
+  function arrangeColumns(columns, obs, key) {
+    const n = columns.length, gap = 24, colW = C.GROUP_COLUMN_WIDTH;
+    const x1 = -2 * colW, x2 = x1 + n * colW, y1 = -C.GROUP_COLUMN_HEIGHT / 2;
+    let y2 = y1 + C.GROUP_COLUMN_HEIGHT;
+    const isNote = function (it) { return S.category(it.kind) === 'note'; };
+    const placed = function (it) { return it.views && it.views[key]; };
+    obs.forEach(function (it) { if (placed(it)) y2 = Math.max(y2, it.views[key].y + sizes[it.id].h / 2 + 60); });
+    stage = { x1: x1, y1: y1, x2: x2, y2: y2 };
+    frame = { box: { x1: x1, y1: y1 - 40, x2: x2, y2: y2 }, lines: [], labels: [] };
+    for (let i = 0; i < n; i++) {
+      if (i) frame.lines.push({ x1: x1 + i * colW, y1: y1, x2: x1 + i * colW, y2: y2, ink: true, dash: '0.01 10' });
+      frame.labels.push({ str: columns[i].name, x: x1 + (i + 0.5) * colW, y: y1 - 18, anchor: 'middle', size: 13, muted: !columns[i].named });
+    }
+    // The pile: the observations with no place here, in the order they have on the map from the top, one
+    // under the other, and a new pile further left when one is as high as the columns.
+    const waiting = obs.filter(function (it) { return !isNote(it) && !placed(it); })
+      .sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    let right = x1 - 60, wide = 0, py = y1;
+    waiting.forEach(function (it) {
+      const sz = sizes[it.id];
+      if (py > y1 && py + sz.h > y2) { right -= wide + gap; wide = 0; py = y1; }
+      places[it.id] = { x: right - sz.w / 2, y: py + sz.h / 2 };
+      wide = Math.max(wide, sz.w);
+      py += sz.h + gap;
+    });
+    if (waiting.length) frame.box.x1 = right - wide - 20;
+    obs.forEach(function (it) {
+      if (!isNote(it) || placed(it)) return;
+      const host = S.getItem(hostOf(it.id));
+      if (host && places[host.id]) places[it.id] = { x: it.x + places[host.id].x - host.x, y: it.y + places[host.id].y - host.y };
+    });
+  }
+
   // A stage with a scale, and perhaps an area for actions. Everything is in the map's own coordinates, so
   // nothing jumps when the stage is switched: an observation starts where it is on the map, and the scale
   // is drawn behind the observations, around the room they take up on the map. An observation the broker
@@ -276,6 +317,9 @@ BT.canvas = (function () {
       const host = S.getItem(hostOf(it.id));
       if (host && places[host.id]) places[it.id] = { x: it.x + places[host.id].x - host.x, y: it.y + places[host.id].y - host.y };
     });
+    // An analysis in columns (S.getColumns) has no scales: see arrangeColumns.
+    const columns = S.getColumns();
+    if (columns) { arrangeColumns(columns, obs, key); return; }
     stage = { x1: x1, y1: y1, x2: x2, y2: y2 };
     frame = { box: { x1: x1, y1: y1, x2: x2, y2: y2 }, lines: [], labels: [] };
     // The scales are drawn in fine dots, so that they are not taken for connections, and have no

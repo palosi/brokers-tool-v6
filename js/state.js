@@ -393,7 +393,7 @@ BT.state = (function () {
           // A ready-made analysis takes the words of its scales from C.PRESETS, so that a board saved earlier
           // follows when they are reworded. Only the broker's own analysis has a name of its own.
           const p = presetOf(a.preset);
-          return { id: a.id, v: (p && cleanLens(p.v)) || cleanLens(a.v) || defaultLens(), h: p ? cleanLens(p.h) : cleanLens(a.h), preset: p ? a.preset : null, layers: cleanLayers(a.layers), takeaway: typeof a.takeaway === 'string' ? a.takeaway : '', name: !p && typeof a.name === 'string' ? a.name : '' };
+          return { id: a.id, v: (p && cleanLens(p.v)) || cleanLens(a.v) || defaultLens(), h: p ? cleanLens(p.h) : cleanLens(a.h), preset: p ? a.preset : null, layers: cleanLayers(a.layers), takeaway: typeof a.takeaway === 'string' ? a.takeaway : '', name: !p && typeof a.name === 'string' ? a.name : '', groups: p && p.groups ? cleanGroups(a.groups) : null };
         });
     }
     // A board saved when there was one analysis with chosen lenses.
@@ -404,7 +404,21 @@ BT.state = (function () {
   }
 
   function presetOf(id) { return C.PRESETS.filter(function (p) { return p.id === id; })[0] || null; }
-  function fromPreset(id, p) { return { id: id, v: cleanLens(p.v), h: cleanLens(p.h), preset: p.id, layers: cleanLayers(p.layers), takeaway: '' }; }
+  function fromPreset(id, p) { return { id: id, v: cleanLens(p.v) || defaultLens(), h: cleanLens(p.h), preset: p.id, layers: cleanLayers(p.layers), takeaway: '', groups: p.groups ? cleanGroups([]) : null }; }
+
+  // An analysis in columns (its entry in C.PRESETS has `groups`) keeps the names the broker gave the groups
+  // they work between: a list of C.GROUPS_MAX texts, '' where no name has been written.
+  function cleanGroups(list) {
+    const out = [];
+    for (let i = 0; i < C.GROUPS_MAX; i++) out.push(Array.isArray(list) && typeof list[i] === 'string' ? list[i] : '');
+    return out;
+  }
+  // What is saved of them: nothing after the last name.
+  function storedGroups(list) {
+    const out = list.slice();
+    while (out.length && !out[out.length - 1].trim()) out.pop();
+    return out;
+  }
 
   // Which layers of observations an analysis takes in: a list of ids from C.LAYERS, in their order, or null
   // for all of them (also for anything unreadable, or an empty list).
@@ -415,7 +429,7 @@ BT.state = (function () {
   }
 
   function storeAnalyses(all) {
-    board.analyses = all.map(function (a) { const o = { id: a.id, v: a.v }; if (a.h) o.h = a.h; if (a.preset) o.preset = a.preset; if (a.layers) o.layers = a.layers; if (a.takeaway && a.takeaway.trim()) o.takeaway = a.takeaway; if (!a.preset && a.name && a.name.trim()) o.name = a.name; return o; });
+    board.analyses = all.map(function (a) { const o = { id: a.id, v: a.v }; if (a.h) o.h = a.h; if (a.preset) o.preset = a.preset; if (a.layers) o.layers = a.layers; if (a.takeaway && a.takeaway.trim()) o.takeaway = a.takeaway; if (!a.preset && a.name && a.name.trim()) o.name = a.name; if (a.groups && storedGroups(a.groups).length) o.groups = storedGroups(a.groups); return o; });
     delete board.lenses;
   }
 
@@ -485,7 +499,12 @@ BT.state = (function () {
     // that two buttons do not get the same name.
     const taken = all.filter(function (a) { return !a.h; }).map(function (a) { return a.v.name; });
     const free = C.LENSES.filter(function (l) { return taken.indexOf(l.name) < 0; })[0] || C.LENSES[0];
-    mutate(function () { all.push(p ? fromPreset(id, p) : { id: id, v: cleanLens(free), h: null, preset: null, layers: null, takeaway: '', name: '' }); storeAnalyses(all); });
+    mutate(function () {
+      const made = p ? fromPreset(id, p) : { id: id, v: cleanLens(free), h: null, preset: null, layers: null, takeaway: '', name: '' };
+      // A new analysis in columns starts with the groups already named in another one on this board.
+      if (made.groups) all.forEach(function (a) { if (a.groups && storedGroups(a.groups).length) made.groups = cleanGroups(a.groups); });
+      all.push(made); storeAnalyses(all);
+    });
     return id;
   };
 
@@ -533,6 +552,41 @@ BT.state = (function () {
       storeAnalyses(all);
       return true;
     });
+  };
+
+  // The names of the groups in the analysis that is showing, if it is one in columns: C.GROUPS_MAX texts.
+  // Null for an analysis with scales.
+  api.getGroups = function () {
+    const id = api.currentAnalysis();
+    const a = api.getAnalyses().filter(function (x) { return x.id === id; })[0];
+    return a.groups ? a.groups.slice() : null;
+  };
+
+  api.setGroups = function (list) {
+    const id = api.currentAnalysis();
+    return mutate(function () {
+      const all = api.getAnalyses();
+      let done = false;
+      all.forEach(function (a) { if (a.id === id && a.groups) { a.groups = cleanGroups(list); done = true; } });
+      if (done) storeAnalyses(all);
+      return done;
+    });
+  };
+
+  // The columns of the analysis that is showing, from left to right, or null if it has scales: the ones
+  // every such analysis starts with (`first` in its entry in C.PRESETS), then one per group, up to the last
+  // one the broker has named and at least C.GROUPS_MIN. A group's column keeps its place whatever the others
+  // are called. `named` is false for a group still without a name.
+  api.getColumns = function () {
+    const groups = api.getGroups(), p = api.currentPreset();
+    if (!groups || !p || !p.groups) return null;
+    const out = (p.groups.first || []).map(function (name) { return { name: name, named: true }; });
+    let last = C.GROUPS_MIN - 1;
+    groups.forEach(function (g, i) { if (g.trim()) last = Math.max(last, i); });
+    groups.slice(0, last + 1).forEach(function (g, i) {
+      out.push(g.trim() ? { name: g.trim(), named: true } : { name: p.groups.lines[i] || '', named: false });
+    });
+    return out;
   };
 
   // What the broker takes from the analysis that is showing, in their own words.
@@ -685,7 +739,7 @@ BT.state = (function () {
     ASPIRATION_KEYS.forEach(function (k) { out.aspiration[k] = obj.aspiration[k]; });
     // Kept only if the broker has chosen something: a board that never did has neither.
     const analyses = (Array.isArray(obj.analyses) && obj.analyses.length) || (obj.lenses && typeof obj.lenses === 'object') ? analysesOf(obj) : [];
-    if (analyses.length) out.analyses = analyses.map(function (a) { const o = { id: a.id, v: a.v }; if (a.h) o.h = a.h; if (a.preset) o.preset = a.preset; if (a.layers) o.layers = a.layers; if (a.takeaway && a.takeaway.trim()) o.takeaway = a.takeaway; if (!a.preset && a.name && a.name.trim()) o.name = a.name; return o; });
+    if (analyses.length) out.analyses = analyses.map(function (a) { const o = { id: a.id, v: a.v }; if (a.h) o.h = a.h; if (a.preset) o.preset = a.preset; if (a.layers) o.layers = a.layers; if (a.takeaway && a.takeaway.trim()) o.takeaway = a.takeaway; if (!a.preset && a.name && a.name.trim()) o.name = a.name; if (a.groups && storedGroups(a.groups).length) o.groups = storedGroups(a.groups); return o; });
     const carry = cleanCarry(obj.carry);
     if (carry) out.carry = carry;
     if (MODES.indexOf(obj.mode) >= 0) out.mode = obj.mode;

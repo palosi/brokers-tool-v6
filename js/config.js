@@ -409,6 +409,35 @@ BT.config = {
       v: { name: 'How people react', high: 'People are open to it', low: 'People get defensive' },
       h: { name: 'Said or unsaid', high: 'Talked about openly', low: 'Not said aloud' },
       quarters: { tl: 'Ready to be raised', tr: 'Open conversation', bl: 'Taboo', br: 'Sore spots' } },
+    // Put in on 2026-12-10 for Iida to try. The one analysis with columns in place of scales: `groups` makes
+    // it so. The columns in `first` are always there; after them comes one per group the broker works
+    // between, named in the analysis's panel (`ask` is the question there, `lines` what is written faintly
+    // on each empty line, and what a column is called until its group has a name). The groups come last so
+    // that naming one more adds a column at the right end and no card ends up under another heading. An
+    // observation that has not been put in a column yet waits in a pile to the left of them.
+    // Where it comes from: the thesis (brokers notice whose perspective is missing), two brokers'
+    // interviews (what the other side does not see; observations "come from some point") and a trial with
+    // five example boards on 2026-12-10, where a line between two groups was too few for most situations
+    // and "sees" was read three ways, hence columns and "knows about". Every wording here is Claude's.
+    { id: 'knows', title: 'Who knows what',
+      summary: 'What each group you work between knows about, and what only you see.',
+      question: 'Who knows about this?',
+      why: 'A broker carries what one group knows to the others. See what there is to carry, and whose view is missing from your map.',
+      how: 'Name the groups you work between. Drag each observation under those who know about it.',
+      groups: { ask: 'Which groups do you work between?',
+        lines: ['First group', 'Second group', 'Third group', 'Fourth group'],
+        first: ['Only me', 'Everyone'] } },
+    // In columns like Who knows what, added 2026-12-11 at Iida's request: who shares the broker's goals and way
+    // of seeing, who might oppose, and why. The why is in the observations under each group, so it rests on
+    // something seen or heard. Every wording here is Claude's.
+    { id: 'wants', title: 'Who wants what',
+      summary: 'What each group is after, beside what you are after.',
+      question: 'Whose aim or way of seeing does this show?',
+      why: 'People support or oppose for reasons. See who is after the same as you, who is after something else, and what tells you so.',
+      how: 'Name the groups you work between. Drag each observation under the one whose aim or way of seeing it shows.',
+      groups: { ask: 'Which groups do you work between?',
+        lines: ['First group', 'Second group', 'Third group', 'Fourth group'],
+        first: ['Me'] } },
     // Brought back on 2026-11-29 beside Translate or negotiate, for Iida to compare the two.
     // Out of the menu since 2026-11-29, with Depth: one of its two scales is depth.
     { id: 'ground', title: 'Common ground and divides', hidden: true,
@@ -419,6 +448,13 @@ BT.config = {
       h: { name: 'Shared understanding', high: 'Seen the same way', low: 'Seen differently' },
       quarters: { tl: 'Misunderstandings', tr: 'Common ground', bl: 'Deep divides', br: 'Shared beliefs' } }
   ],
+  // An analysis in columns (one whose entry above has `groups`): how many groups the broker can name, and how
+  // many columns for groups there are before any has a name.
+  GROUPS_MAX: 4,
+  GROUPS_MIN: 2,
+  // How wide a column is, and how high the columns are at least (they grow with what is put in them).
+  GROUP_COLUMN_WIDTH: 300,
+  GROUP_COLUMN_HEIGHT: 700,
   // The last choice when adding an analysis: the broker picks the lenses.
   // `name` is what is written faintly where the broker can give their own analysis a name (a tester asked
   // for this, 2026-12-07; the name is shown on its tab and in the PDF). Until it has one it goes by its scales.
