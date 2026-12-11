@@ -110,6 +110,8 @@ BT.editor = (function () {
     const layerBlock = block(T.layerQuestion);
     let chosen = item.layer || '';
     const rows = [];
+    const help = make('p', 'type-help');
+    help.setAttribute('aria-live', 'polite');
     // The line for the broker's own words, shown while Other is chosen.
     const growR = function () { own.style.height = 'auto'; own.style.height = own.scrollHeight + 'px'; };
     const own = textArea(item.relates || '', 1, '', function (v) { S.updateItem(id, { relates: v }); growR(); }, C.LAYER_OTHER.name);
@@ -130,6 +132,13 @@ BT.editor = (function () {
       swatch.style.background = tint;     // the colour this type has on the card
       row.appendChild(swatch);
       row.appendChild(make('strong', '', l.name));
+      // What the word means, under the buttons while the pointer or the keyboard is on it.
+      const explain = function () { help.textContent = l.description || ''; };
+      const clear = function () { help.textContent = ''; };
+      row.addEventListener('mouseenter', explain);
+      row.addEventListener('focus', explain);
+      row.addEventListener('mouseleave', clear);
+      row.addEventListener('blur', clear);
       row.addEventListener('click', function () {
         chosen = chosen === l.id ? '' : l.id;
         refresh();
@@ -147,11 +156,13 @@ BT.editor = (function () {
       C.LAYERS.forEach(function (l, i) { if (l.theme === t.id) list.appendChild(button(l, 'var(--layer-' + (i + 1) + ')')); });
       themes.appendChild(list);
     });
-    const last = make('div', 'types');
-    last.appendChild(button(C.LAYER_OTHER, 'var(--paper)'));
-    themes.appendChild(last);
     layerBlock.appendChild(themes);
+    // Other stands apart from the themes, under a thin line, so that it does not read as one of Big picture's.
+    const last = make('div', 'types other');
+    last.appendChild(button(C.LAYER_OTHER, 'var(--paper)'));
+    layerBlock.appendChild(last);
     layerBlock.appendChild(own);
+    layerBlock.appendChild(help);
     refresh();
     // Straight under the description, so that it is in view without scrolling the panel.
     left.insertBefore(layerBlock, descBlock.nextSibling);

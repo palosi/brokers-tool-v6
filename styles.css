@@ -246,7 +246,10 @@ textarea { resize: vertical; }
 .editor.side .themes .types { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
 .editor.side .themes .type { gap: 6px; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
 .editor.side .themes .type .swatch { border: 1px solid var(--ink); }
-.editor.side .themes + textarea.line { margin-top: 10px; }
+.editor.side .types.other { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--band); }
+.editor.side .types.other .type { gap: 6px; padding: 6px 8px; font-size: 13px; }
+.editor.side .types.other .type .swatch { border: 1px solid var(--ink); }
+.editor.side .types.other + textarea.line { margin-top: 10px; }
 /* What the layer under the pointer means. The space for two lines is always there, so nothing moves when it shows. */
 .editor.side .type-help { min-height: 36px; margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--guide); }
 .editor.side .type-help + input { margin-top: 2px; }

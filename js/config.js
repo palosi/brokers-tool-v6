@@ -216,18 +216,19 @@ BT.config = {
     { id: 'bigpicture', name: 'Big picture' }
   ],
   LAYERS: [
-    { id: 'values', theme: 'people', name: 'Values' },
-    { id: 'habits', theme: 'people', name: 'Habits' },
-    { id: 'beliefs', theme: 'people', name: 'Beliefs' },
-    { id: 'rules', theme: 'circumstances', name: 'Rules' },
-    { id: 'events', theme: 'circumstances', name: 'Events' },
-    { id: 'everyday', theme: 'circumstances', name: 'Day to day' },
-    { id: 'trends', theme: 'bigpicture', name: 'Trends' },
-    { id: 'imaginaries', theme: 'bigpicture', name: 'Imaginaries' },
-    { id: 'paradigms', theme: 'bigpicture', name: 'Paradigms' }
+    // The explanations, shown while the pointer or the keyboard is on a type, are Claude's (2026-12-11).
+    { id: 'values', theme: 'people', name: 'Values', description: 'What people hold important' },
+    { id: 'habits', theme: 'people', name: 'Habits', description: 'What people usually do, without deciding it each time' },
+    { id: 'beliefs', theme: 'people', name: 'Beliefs', description: 'What people take to be true' },
+    { id: 'rules', theme: 'circumstances', name: 'Rules', description: 'Laws, contracts, policies and who decides' },
+    { id: 'events', theme: 'circumstances', name: 'Events', description: 'Something that happened at a certain time' },
+    { id: 'everyday', theme: 'circumstances', name: 'Day to day', description: 'The ordinary conditions people work in: time, money, tools, places' },
+    { id: 'trends', theme: 'bigpicture', name: 'Trends', description: 'A direction things are moving in, in society at large' },
+    { id: 'imaginaries', theme: 'bigpicture', name: 'Imaginaries', description: 'Shared pictures of what the future could or should be' },
+    { id: 'paradigms', theme: 'bigpicture', name: 'Paradigms', description: 'A basic way of thinking that a field or a society takes for granted' }
   ],
   // One more choice, after the nine: the broker writes their own (kept with the observation as `relates`).
-  LAYER_OTHER: { id: 'other', name: 'Other' },
+  LAYER_OTHER: { id: 'other', name: 'Other', description: 'Something else, in your own words' },
   // Ids from before 2026-12-11 that a saved board may hold, and what they are read as. The old 'values'
   // (Beliefs and the bigger picture) is read as Values, since it has the same id.
   LAYER_OLD: { patterns: 'rules' },
