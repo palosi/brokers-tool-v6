@@ -108,53 +108,51 @@ BT.editor = (function () {
     // away. Nothing is chosen for the broker. What a layer means is shown under the buttons while the
     // pointer or the keyboard is on it.
     const layerBlock = block(T.layerQuestion);
-    // Written in the broker's own words (C.FACTOR_EDITOR.layerWritten), on a line like the description's.
-    if (T.layerWritten) {
-      const rl = textArea(item.relates || '', 1, '', function (v) { S.updateItem(id, { relates: v }); growR(); }, T.layerQuestion);
-      const growR = function () { rl.style.height = 'auto'; rl.style.height = rl.scrollHeight + 'px'; };
-      rl.className = 'line';
-      setTimeout(growR, 0);
-      layerBlock.appendChild(rl);
-    }
-    const list = make('div', 'types');
-    const help = make('p', 'type-help');
-    help.setAttribute('aria-live', 'polite');
     let chosen = item.layer || '';
     const rows = [];
+    // The line for the broker's own words, shown while Other is chosen.
+    const growR = function () { own.style.height = 'auto'; own.style.height = own.scrollHeight + 'px'; };
+    const own = textArea(item.relates || '', 1, '', function (v) { S.updateItem(id, { relates: v }); growR(); }, C.LAYER_OTHER.name);
+    own.className = 'line';
     const refresh = function () {
       rows.forEach(function (r) {
         r.el.classList.toggle('selected', r.id === chosen);
         r.el.setAttribute('aria-pressed', String(r.id === chosen));
       });
+      own.hidden = chosen !== C.LAYER_OTHER.id;
+      if (!own.hidden) setTimeout(growR, 0);
     };
-    C.LAYERS.forEach(function (l, i) {
+    const button = function (l, tint) {
       const row = make('button', 'type');
       row.type = 'button';
       row.setAttribute('data-layer', l.id);
-      row.setAttribute('data-description', l.description);
       const swatch = make('i', 'swatch');
-      swatch.style.background = 'var(--layer-' + (i + 1) + ')';     // the colour this layer has on the card
+      swatch.style.background = tint;     // the colour this type has on the card
       row.appendChild(swatch);
       row.appendChild(make('strong', '', l.name));
-      const explain = function () { help.textContent = l.description; };
-      const clear = function () { help.textContent = ''; };
-      row.addEventListener('mouseenter', explain);
-      row.addEventListener('focus', explain);
-      row.addEventListener('mouseleave', clear);
-      row.addEventListener('blur', clear);
       row.addEventListener('click', function () {
         chosen = chosen === l.id ? '' : l.id;
         refresh();
         S.updateItem(id, { layer: chosen });
+        if (chosen === C.LAYER_OTHER.id) own.focus();
       });
       rows.push({ el: row, id: l.id });
-      list.appendChild(row);
+      return row;
+    };
+    // Per theme: its name, then its three types on one row. Other comes last, on its own row.
+    const themes = make('div', 'themes');
+    C.LAYER_THEMES.forEach(function (t) {
+      themes.appendChild(make('span', 'theme', t.name));
+      const list = make('div', 'types');
+      C.LAYERS.forEach(function (l, i) { if (l.theme === t.id) list.appendChild(button(l, 'var(--layer-' + (i + 1) + ')')); });
+      themes.appendChild(list);
     });
+    const last = make('div', 'types');
+    last.appendChild(button(C.LAYER_OTHER, 'var(--paper)'));
+    themes.appendChild(last);
+    layerBlock.appendChild(themes);
+    layerBlock.appendChild(own);
     refresh();
-    if (!T.layerWritten) {
-      layerBlock.appendChild(list);
-      layerBlock.appendChild(help);
-    }
     // Straight under the description, so that it is in view without scrolling the panel.
     left.insertBefore(layerBlock, descBlock.nextSibling);
 
@@ -599,7 +597,7 @@ BT.editor = (function () {
       });
       body.appendChild(row);
     }
-    if (!C.FACTOR_EDITOR.layerWritten) body.appendChild(filter);     // no layers to filter by when the answer is written
+    if (C.LAYER_FILTER) body.appendChild(filter);
     // The takeaway, in its own strip at the foot, written on a line that grows.
     const foot = block(C.ANALYSIS.takeaway);
     foot.classList.add('ask');

@@ -167,11 +167,6 @@ BT.config = {
     // "Relates to", not "is": the interviewee of 26 November preferred being asked what an observation relates
     // to over what it is.
     layerQuestion: 'What does this relate to?',
-    // Since 2026-12-11 the answer is written, not chosen: Iida wants to see what brokers write and take the
-    // categories from that. The written answer is shown in the strip along the card's bottom edge. The three
-    // layers (LAYERS below) are then not offered, not shown on cards and not used to filter an analysis;
-    // those in saved boards are kept. Set to false to choose among the layers again.
-    layerWritten: true,
     closeLabel: 'Close',
     deleteLabel: 'Delete',
     // The last part of an observation's panel: one more question about this observation, and two answers
@@ -211,13 +206,35 @@ BT.config = {
     horizonQuestion: 'How long will it take?'
   },
 
-  // The layers of depth an observation can be tagged with, from the surface down. The broker chooses one, or
-  // none; nothing is suggested and nothing checks it against the arrows. First wording, to be adjusted.
-  LAYERS: [
-    { id: 'everyday', name: 'Day to day', description: 'A person, a thing or an event you can point to' },
-    { id: 'patterns', name: 'Rules and routines', description: 'Who decides, what gets counted, how things are usually done' },
-    { id: 'values', name: 'Beliefs and the bigger picture', description: 'What people value, hope for and take for granted, and what is going on in the world' }
+  // What an observation can relate to: nine types under three themes, given by Iida on 2026-12-11 (names
+  // hers). The broker chooses one, or none. Each theme has one colour and its types three strengths of it
+  // (--layer-1 to --layer-9 in styles.css, in this order). Until then there were three: Day to day
+  // ('everyday'), Rules and routines ('patterns'), Beliefs and the bigger picture ('values').
+  LAYER_THEMES: [
+    { id: 'people', name: 'People' },
+    { id: 'circumstances', name: 'Circumstances' },
+    { id: 'bigpicture', name: 'Big picture' }
   ],
+  LAYERS: [
+    { id: 'values', theme: 'people', name: 'Values' },
+    { id: 'habits', theme: 'people', name: 'Habits' },
+    { id: 'beliefs', theme: 'people', name: 'Beliefs' },
+    { id: 'rules', theme: 'circumstances', name: 'Rules' },
+    { id: 'events', theme: 'circumstances', name: 'Events' },
+    { id: 'everyday', theme: 'circumstances', name: 'Day to day' },
+    { id: 'trends', theme: 'bigpicture', name: 'Trends' },
+    { id: 'imaginaries', theme: 'bigpicture', name: 'Imaginaries' },
+    { id: 'paradigms', theme: 'bigpicture', name: 'Paradigms' }
+  ],
+  // One more choice, after the nine: the broker writes their own (kept with the observation as `relates`).
+  LAYER_OTHER: { id: 'other', name: 'Other' },
+  // Ids from before 2026-12-11 that a saved board may hold, and what they are read as. The old 'values'
+  // (Beliefs and the bigger picture) is read as Values, since it has the same id.
+  LAYER_OLD: { patterns: 'rules' },
+  // Whether an analysis can be set to take in only some of them ("Filter included observations" in its
+  // panel). Off since 2026-12-11: it was made for three layers, and with it off every observation is in
+  // every analysis. The `layers` of the ready-made analyses below still name the old three.
+  LAYER_FILTER: false,
 
   // The topic tags observations had before the layers. Not shown since 2026-11-29 (they were put on nearly
   // every card in the interviews); kept here, and in saved boards, in case they come back.

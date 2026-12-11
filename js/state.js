@@ -155,7 +155,8 @@ BT.state = (function () {
   }
 
   // Whether id is one of the layers of depth an observation can be tagged with.
-  function isLayer(id) { return C.LAYERS.some(function (l) { return l.id === id; }); }
+  function isLayer(id) { return id === C.LAYER_OTHER.id || C.LAYERS.some(function (l) { return l.id === id; }); }
+  function readLayer(id) { return (typeof id === 'string' && C.LAYER_OLD[id]) || id; }
 
   function newId(prefix) {
     let id;
@@ -198,7 +199,7 @@ BT.state = (function () {
       }
       if (patch.text !== undefined) item.text = String(patch.text);
       if (cat === 'factor' && patch.layer !== undefined) {
-        if (isLayer(patch.layer)) item.layer = patch.layer; else delete item.layer;
+        if (isLayer(readLayer(patch.layer))) item.layer = readLayer(patch.layer); else delete item.layer;
       }
       if (cat === 'factor' && patch.types !== undefined) {
         const types = cleanTypes(patch.types);
@@ -631,7 +632,7 @@ BT.state = (function () {
 
   // Whether an observation is in the analysis that is showing: one with no layer always is.
   api.inAnalysis = function (item) {
-    return !item || !item.layer || C.FACTOR_EDITOR.layerWritten || api.getLayers().indexOf(item.layer) >= 0;
+    return !item || !item.layer || !C.LAYER_FILTER || api.getLayers().indexOf(item.layer) >= 0;
   };
 
   // The ready-made analysis that is showing (its entry in C.PRESETS), or null if the broker chose the lenses.
@@ -748,7 +749,7 @@ BT.state = (function () {
       const cat = api.category(it.kind);
       const item = { id: it.id, kind: it.kind, text: it.text, x: it.x, y: it.y };
       if (cat === 'factor') {
-        if (isLayer(it.layer)) item.layer = it.layer;     // a layer this version does not know is dropped
+        if (isLayer(readLayer(it.layer))) item.layer = readLayer(it.layer);     // a layer this version does not know is dropped
         // Topic tags from before the layers: no longer shown, kept in the file.
         if (it.types && cleanTypes(it.types).length) item.types = cleanTypes(it.types);
         FACTOR_TEXTS.forEach(function (key) { if (it[key] && it[key].trim()) item[key] = it[key]; });

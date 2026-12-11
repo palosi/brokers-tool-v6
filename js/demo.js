@@ -83,7 +83,7 @@ BT.demoBoard = {
     {
       "id": "i3",
       "kind": "observation",
-      "layer": "values",
+      "layer": "beliefs",
       "text": "Digital sovereignty is widely discussed as a national security factor. Our C-suite is aware of this conversation.",
       "x": 170,
       "y": -760,
@@ -130,7 +130,7 @@ BT.demoBoard = {
     {
       "id": "i2",
       "kind": "observation",
-      "layer": "patterns",
+      "layer": "rules",
       "text": "Our company is bad at changing the way we work",
       "x": -720,
       "y": -300,
@@ -201,7 +201,7 @@ BT.demoBoard = {
     {
       "id": "i10",
       "kind": "observation",
-      "layer": "values",
+      "layer": "beliefs",
       "text": "The old guard at the company had different values than the new employees. They are now a minority, but still hold a lot of power. Jari is one of them",
       "x": 770,
       "y": -330,
@@ -226,7 +226,7 @@ BT.demoBoard = {
     {
       "id": "i9",
       "kind": "observation",
-      "layer": "patterns",
+      "layer": "rules",
       "text": "CTO holds a lot of power in deciding what technology to use",
       "x": 470,
       "y": -700,

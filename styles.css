@@ -10,9 +10,16 @@
   --halo: #dddddd;       /* behind the card a new observation was asked from */
   /* The layers of depth of an observation, in the order of LAYERS in js/config.js: one colour in three
      strengths, palest at the surface. Dark text has to stay readable on all three. */
-  --layer-1: #e9f1fb;   /* Day to day */
-  --layer-2: #bcd5f2;   /* Rules and routines */
-  --layer-3: #8ab4e8;   /* Beliefs and the bigger picture */
+  /* What an observation relates to: one colour per theme, three strengths for its types (C.LAYERS, in order). */
+  --layer-1: #fbe9ef;   /* People: Values */
+  --layer-2: #f2bccd;   /* People: Habits */
+  --layer-3: #e58fab;   /* People: Beliefs */
+  --layer-4: #fdf6d8;   /* Circumstances: Rules */
+  --layer-5: #f5e08f;   /* Circumstances: Events */
+  --layer-6: #e8c547;   /* Circumstances: Day to day */
+  --layer-7: #e9f1fb;   /* Big picture: Trends */
+  --layer-8: #bcd5f2;   /* Big picture: Imaginaries */
+  --layer-9: #8ab4e8;   /* Big picture: Paradigms */
   --line: 1.2;           /* outline width on the board, in board units */
   --line-heavy: 3;       /* outline width of the selected item or connection */
   --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -233,6 +240,13 @@ textarea { resize: vertical; }
 .editor.side .type { display: flex; gap: 8px; padding: 7px 12px; }
 .editor.side .type .swatch { width: 14px; height: 14px; }
 .editor.side .type strong { font-weight: normal; }
+/* The themes: each a small name with its three types on one row under it. */
+.editor.side .themes { display: grid; gap: 6px; }
+.editor.side .theme { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--guide); }
+.editor.side .themes .types { flex-wrap: nowrap; gap: 6px; margin-bottom: 8px; }
+.editor.side .themes .type { gap: 6px; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
+.editor.side .themes .type .swatch { border: 1px solid var(--ink); }
+.editor.side .themes + textarea.line { margin-top: 10px; }
 /* What the layer under the pointer means. The space for two lines is always there, so nothing moves when it shows. */
 .editor.side .type-help { min-height: 36px; margin: 8px 0 0; font-size: 12px; line-height: 18px; color: var(--guide); }
 .editor.side .type-help + input { margin-top: 2px; }

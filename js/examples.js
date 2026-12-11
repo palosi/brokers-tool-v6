@@ -128,7 +128,7 @@ BT.examples = {
         {
           "id": "d1",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Developers and social workers have never sat in the same room.",
           "x": -600,
           "y": -380,
@@ -142,7 +142,7 @@ BT.examples = {
         {
           "id": "d2",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "The last system was sold as a time-saver and doubled the paperwork.",
           "x": -300,
           "y": -380,
@@ -156,7 +156,7 @@ BT.examples = {
         {
           "id": "d3",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "The city reports to the state in cases handled, so that is what gets funded.",
           "x": 0,
           "y": -380,
@@ -170,7 +170,7 @@ BT.examples = {
         {
           "id": "d4",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Decisions are made in a steering group that neither developers nor social workers attend.",
           "x": 300,
           "y": -380,
@@ -184,7 +184,7 @@ BT.examples = {
         {
           "id": "d5",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Working hours are the one thing the union can still bargain over.",
           "x": 600,
           "y": -380,
@@ -198,7 +198,7 @@ BT.examples = {
         {
           "id": "p1",
           "kind": "observation",
-          "layer": "values",
+          "layer": "beliefs",
           "text": "Here, technology arrives from above and the floor adapts.",
           "x": -300,
           "y": -60,
@@ -212,7 +212,7 @@ BT.examples = {
         {
           "id": "p2",
           "kind": "observation",
-          "layer": "values",
+          "layer": "beliefs",
           "text": "Here, care is what can be counted.",
           "x": 300,
           "y": -60,
@@ -399,7 +399,7 @@ BT.examples = {
         {
           "id": "d1",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Our customers’ own buyers have started asking about lifetime cost.",
           "x": -600,
           "y": -380,
@@ -413,7 +413,7 @@ BT.examples = {
         {
           "id": "d2",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Margins on new machines have fallen five years in a row.",
           "x": -300,
           "y": -380,
@@ -427,7 +427,7 @@ BT.examples = {
         {
           "id": "d3",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Engineers trained in the last ten years were taught to design for repair.",
           "x": 0,
           "y": -380,
@@ -441,7 +441,7 @@ BT.examples = {
         {
           "id": "d4",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Design reviews reward a lower unit cost, and nothing else.",
           "x": 300,
           "y": -380,
@@ -455,7 +455,7 @@ BT.examples = {
         {
           "id": "d5",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "The owners judge each year by growth in units shipped.",
           "x": 600,
           "y": -380,
@@ -469,7 +469,7 @@ BT.examples = {
         {
           "id": "p1",
           "kind": "observation",
-          "layer": "values",
+          "layer": "beliefs",
           "text": "Here, a good year means more machines out of the door.",
           "x": -300,
           "y": -60,
@@ -483,7 +483,7 @@ BT.examples = {
         {
           "id": "p2",
           "kind": "observation",
-          "layer": "values",
+          "layer": "beliefs",
           "text": "Engineers here are proud of machines that last.",
           "x": 300,
           "y": -60,
@@ -676,7 +676,7 @@ BT.examples = {
         {
           "id": "d1",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Legal language is the only safe way to talk about harm here.",
           "x": -600,
           "y": -380,
@@ -690,7 +690,7 @@ BT.examples = {
         {
           "id": "d2",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Raising doubts about a model is read as doubting the colleague who built it.",
           "x": -300,
           "y": -380,
@@ -704,7 +704,7 @@ BT.examples = {
         {
           "id": "d3",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Admitting the model was unfair means admitting past decisions were.",
           "x": 0,
           "y": -380,
@@ -718,7 +718,7 @@ BT.examples = {
         {
           "id": "d4",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Credit has been judged on default rates for twenty years.",
           "x": 300,
           "y": -380,
@@ -732,7 +732,7 @@ BT.examples = {
         {
           "id": "d5",
           "kind": "observation",
-          "layer": "patterns",
+          "layer": "rules",
           "text": "Customer service hears the stories. Nobody else does.",
           "x": 600,
           "y": -380,
@@ -746,7 +746,7 @@ BT.examples = {
         {
           "id": "p1",
           "kind": "observation",
-          "layer": "values",
+          "layer": "beliefs",
           "text": "Here, being certain is what gets you promoted.",
           "x": -300,
           "y": -60,
@@ -760,7 +760,7 @@ BT.examples = {
         {
           "id": "p2",
           "kind": "observation",
-          "layer": "values",
+          "layer": "beliefs",
           "text": "“The numbers are neutral. People are biased.”",
           "x": 300,
           "y": -60,

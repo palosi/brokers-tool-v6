@@ -128,10 +128,12 @@ BT.canvas = (function () {
     // An observation's layer is named in a strip along its bottom edge, across the whole card. The three
     // layers are one colour in three strengths, palest at the surface. An observation with no layer has no strip.
     const bar = [];
-    // When the answer is written (C.FACTOR_EDITOR.layerWritten), the strip holds what was written, with no tint.
-    const written = C.FACTOR_EDITOR.layerWritten;
-    const relates = written && cat === 'factor' ? (item.relates || '').replace(/\s+/g, ' ').trim() : '';
-    const layer = cat !== 'factor' ? null : written ? (relates ? { def: { name: relates, id: 'written' }, index: -1 } : null) : layerOf(item);
+    // "Other" has no tint and shows what the broker wrote, or its own name while nothing is written.
+    let layer = cat === 'factor' ? layerOf(item) : null;
+    if (cat === 'factor' && item.layer === C.LAYER_OTHER.id) {
+      const own = (item.relates || '').replace(/\s+/g, ' ').trim();
+      layer = { def: { id: C.LAYER_OTHER.id, name: own || C.LAYER_OTHER.name }, index: -1 };
+    }
     if (layer) {
       // On a card made narrower than the name, the name is cut short.
       measureCtx.font = LABEL_SIZE + 'px ' + style.font;
